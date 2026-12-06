@@ -66,7 +66,7 @@ The building agent asks each of these at build time. The answers belong to the u
 ### D2. Optional blocks
 
 - **Question:** which optional blocks do you want? (See [Optional blocks](#optional-blocks).)
-- **Before asking about a block that only fits some situations, ask about the situation.** For example: do you work on more than one computer? Only then offer shared settings.
+- **Before asking about a block that only fits some situations, ask about the situation.** For example: do you work on more than one computer? Only then offer shared settings. Do you expect to add or drop providers often? Only then offer providers added after the build.
 - **Recommendation:** the human view and the change history; the rest when the user has a reason for it.
 
 ### D3. Who may spend beyond the plan
@@ -461,6 +461,7 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 | [O8. Turn a provider off](#o8-turn-a-provider-off) | A provider is left out of everything without forgetting how it was set up | |
 | [O9. Paid overage](#o9-paid-overage) | A provider whose plan lets the user pay beyond the allowance may be used past 100% | |
 | [O10. Routing log](#o10-routing-log) | A record of what routing answered and why, to check its decisions later | |
+| [O11. Providers added after the build](#o11-providers-added-after-the-build) | Add or remove a provider whose way of reading was not built in, with no rebuild | |
 
 ### O1. Human view
 
@@ -739,3 +740,44 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 - **Given** the log has entries from 100 days ago,
 - **when** a new entry is added,
 - **then** the entries older than 90 days are dropped.
+
+### O11. Providers added after the build
+
+A build made to measure reads only the providers chosen at build time ([D1](#d1-providers)). This block lets the user add or remove a provider later. How a provider is described (a definition, a script, a plugin) is the builder's choice; what must hold is below. Turning a provider off without forgetting it is [O8](#o8-turn-a-provider-off), not this.
+
+#### O11.1 Add a provider without a rebuild
+
+- **Given** the software was built for providers A and B, and the user adds a description of provider E: how to read its usage, where its credential is kept, and which kind of way it is,
+- **when** the user approves it ([O11.2](#o112-nothing-runs-before-the-user-approves)),
+- **then** E is read and routed like A and B, with no rebuild, and E passes the same core cases they do: a failed read keeps the last good one ([N2.5](#n25-a-failed-read-keeps-the-last-good-one)), a reason is shown when E cannot be read ([N7](#n7-say-when-a-provider-cannot-be-read-use-time)), its changes are followed ([N8](#n8-follow-each-providers-changes-use-time)).
+
+#### O11.2 Nothing runs before the user approves
+
+- **Given** the user adds a description of provider E that starts a program on the machine, or reads E an undocumented way,
+- **when** it is added,
+- **then** the user is shown the kind of way it is ([D1](#d1-providers)) and what it will run, and nothing of it runs until the user approves. A way that spends E's allowance is shown with its cost, as in [B7](#b7-a-way-to-read-that-spends-allowance). An approved description that changes asks for approval again.
+- **Why:** a description someone else wrote runs with the user's rights and next to the user's credentials.
+
+#### O11.3 A credential is named, never held
+
+- **Given** a description of provider E,
+- **when** it is added,
+- **then** it names where E's credential is kept and never holds the credential itself. A description that holds one is refused, without showing it ([C1](#constraints)).
+
+#### O11.4 A broken description stops only itself
+
+- **Given** the description of provider E cannot be loaded, or reading E with it fails,
+- **when** anyone asks for usage or who should do work,
+- **then** A and B are read and routed as usual ([C3](#constraints)), and E shows why it cannot be read.
+
+#### O11.5 Remove a provider
+
+- **Given** agents X and Y and the role "review" use provider E,
+- **when** the user removes E,
+- **then** E is no longer read or routed, and the user is told which agents and roles used E. X and Y are skipped with the reason that E was removed, until the user changes or removes them; nothing is dropped without telling the user.
+
+#### O11.6 The same rules as any other provider
+
+- **Given** provider E was added after the build,
+- **when** it is read,
+- **then** every constraint holds for it as for A and B: its credential is never shown ([C1](#constraints)), and reading it leaves the user's things alone ([C5](#constraints)).

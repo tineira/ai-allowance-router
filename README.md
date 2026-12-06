@@ -1,2 +1,45 @@
-# ai-allowance-router
-Open spec: route an agent's work to the AI subscription that still has room. Specification, business cases and patterns; no code.
+# AI Allowance Router
+
+**An open spec, not open source.** This repository holds no code. Give it to your coding agent: it reads the spec, asks you what it needs, builds its own implementation in your language and on your machine, and checks it against the cases here. When a better model comes out, build it again.
+
+## What it is
+
+People who work with AI agents often pay for several AI subscriptions at once, each with its own allowance that runs out and resets on its own schedule. AI Allowance Router knows how much each one has left, and when an agent is about to start a piece of work, it says which subscription, model and effort should take it, so the work goes where there is room.
+
+## Who it is for
+
+Anyone who runs AI agents on more than one AI subscription and would rather not find out a subscription is spent halfway through a task.
+
+## How you know it works
+
+- What it reports for each subscription matches what that provider itself shows.
+- An agent is never sent to a subscription with no room while another one that can do the work has room.
+- When it cannot read a subscription, it says so, and says since when.
+
+## What is here
+
+| File | What it holds | Binding? |
+|---|---|---|
+| [`SPECIFICATION.md`](SPECIFICATION.md) | The constraints that are never negotiated, and the business cases, each with its expected result | Yes |
+| [`PATTERNS.md`](PATTERNS.md) | What builders have learned: known ways to do things, dated | **No: guidance** |
+
+The spec says *what* must hold. The patterns say *what has worked*, so your agent does not start from zero. A pattern can be out of date; a case cannot be skipped.
+
+## Two moments
+
+Each case says which moment it belongs to:
+
+- **Build time:** what your agent does with you while it builds: which AI providers you use, how to read each one's usage, what you prefer when there is a choice.
+- **Use time:** what the built software does every day.
+
+## Contributing
+
+Found a case the spec misses, a pattern that stopped working, or a new way to read a provider? Open an issue or a pull request. Contributions are accepted under the same license as the rest of the repository.
+
+## License
+
+[CC BY 4.0](LICENSE). Implementations built from this spec are yours: you may license them as you choose.
+
+## Related
+
+The idea of sharing the spec instead of the code is also explored by [Open Specification](https://open-specification.org/).

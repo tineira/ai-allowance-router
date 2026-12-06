@@ -1,5 +1,7 @@
 # Specification
 
+> **Building from this spec?** Do not read the reports under [`builds/`](builds/) until your build works and your own report is written. See [`AGENTS.md`](AGENTS.md).
+
 This file is binding. It names no language, package, library, command or file format: those are the builder's choice.
 
 ## Three levels

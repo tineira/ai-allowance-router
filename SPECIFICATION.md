@@ -77,6 +77,13 @@ The building agent asks each of these at build time. The answers belong to the u
 - **Question:** what kinds of work do you hand to agents, and which models at which effort should play each one?
 - **Recommendation:** start from a few roles by effort (light, medium, heavy) and one for review; the user can change them at any time later.
 
+### D5. What paid overage allows
+
+- **Asked only when** the user chose paid overage ([O9](#o9-paid-overage)).
+- **Question:** when paid overage is on for a provider and one of its windows is at 100%, may new work still go there?
+- **Options:** *a safety net only*: routing plans as if the allowance ended at 100%, and overage only keeps work already running from being cut off. *New work too*: that provider's agents still get new work past 100%, after every agent that has room left in its allowance.
+- **Recommendation:** a safety net only. New work past 100% is paid for, and an agent would choose it without the user seeing the bill.
+
 ## Core
 
 ### N1. Setup with the user (build time)
@@ -342,18 +349,264 @@ The building agent asks each of these at build time. The answers belong to the u
 - **when** the user replaces the first with the second,
 - **then** every agent and setting that named the old window names the new one. Forgetting it instead removes it from every agent and setting.
 
+
 ## Optional blocks
 
-_The cases of each block are still to be written._
+The user picks these at build time ([D2](#d2-optional-blocks)).
 
 | Block | What it adds | Needs |
 |---|---|---|
-| **O1. Human view** | A view where a person sees each provider's windows, how spent each one is against its pace, and what is old or cannot be read; marking one provider as the main one; hiding providers from the view | |
-| **O2. Settings editor for humans** | A place where a person changes providers, agents, roles and limits, and sets or removes a provider's key without ever seeing it again | |
-| **O3. Change history** | Every change to the settings keeps who made it, why, and the version before it; any version can be brought back | |
-| **O4. Settings shared across computers** | Every computer that chooses a shared place uses the same settings; a computer that cannot reach them routes on its last copy and says so | O3 |
-| **O5. Reserve** | A share of each long window that routing never plans, and releasing it until the next reset (follows D3) | |
-| **O6. Reset available** | A provider marked as having a reset to use goes first and may be spent to 100% until the mark ends by itself (follows D3) | |
-| **O7. Role escalation** | When a role has no room, routing asks the next role up, never an easier one | |
-| **O8. Turn a provider off** | A provider can be left out of everything without forgetting its windows, agents and roles, and brought back as it was | |
-| **O9. Paid overage** | A provider whose plan allows paying beyond the allowance can be used past 100% (follows D3) | |
+| [O1. Human view](#o1-human-view) | A person sees each provider's windows against their pace, and what is old or cannot be read | |
+| [O2. Settings editor for humans](#o2-settings-editor-for-humans) | A person changes providers, agents, roles and limits, and sets provider keys | |
+| [O3. Change history](#o3-change-history) | Every change keeps who, why and the version before; any version can be brought back | |
+| [O4. Settings shared across computers](#o4-settings-shared-across-computers) | Every computer that chooses a shared place uses the same settings | O3 |
+| [O5. Reserve](#o5-reserve) | A share of each long window that routing never plans, and releasing it until the next reset | |
+| [O6. Reset available](#o6-reset-available) | A provider with a reset to use goes first until its allowance is spent | |
+| [O7. Role escalation](#o7-role-escalation) | When a role has no room, routing asks the next role up, as the user chained them | |
+| [O8. Turn a provider off](#o8-turn-a-provider-off) | A provider is left out of everything without forgetting how it was set up | |
+| [O9. Paid overage](#o9-paid-overage) | A provider whose plan lets the user pay beyond the allowance may be used past 100% | |
+
+### O1. Human view
+
+#### O1.1 Each window against its pace
+
+- **Given** provider A's weekly window is 60% spent, and 3.5 of its 7 days have run,
+- **when** a person looks at A,
+- **then** they see the window 60% spent next to a mark at 50%, where an even pace would stand now, so they can tell it is being spent faster than its pace.
+
+#### O1.2 Looking never asks a provider
+
+- **Given** the view is open and refreshes what it shows every few minutes,
+- **when** it refreshes,
+- **then** it shows what is already known and asks no provider. A provider is asked only when the person asks for a refresh, and that refresh is a fresh reading ([N2.4](#n24-a-fresh-reading-on-demand)).
+- **Why:** a view that is always open would otherwise spend the providers' rate limits on its own.
+
+#### O1.3 Old and unknown are visible
+
+- **Given** A's reading is 40 minutes old and B cannot be read because its login is out of date,
+- **when** a person looks,
+- **then** A shows its age, and B shows why it cannot be read ([N7.1](#n71-the-last-good-reading-and-why)).
+
+#### O1.4 The main provider at a glance
+
+- **Given** the person chose A as their main provider, and A's most spent window is at 92%,
+- **when** they glance at the summary that is always visible,
+- **then** it shows 92%, and it stands out because it is at 90% or more. A window at 100% shows as spent. Until the person chooses, the first provider is the main one.
+
+#### O1.5 Hiding is only for the view
+
+- **Given** the person hid provider C from the view,
+- **when** an agent asks who should do work,
+- **then** C is read and routed as usual; it is only missing from the view.
+
+#### O1.6 News from the providers
+
+- **Given** A has 3 new models and 1 window gone ([N8](#n8-follow-each-providers-changes-use-time)),
+- **when** a person looks at A,
+- **then** A shows "3 new models · 1 window gone". When the settings editor ([O2](#o2-settings-editor-for-humans)) is chosen, each item leads to the place where it is handled.
+
+### O2. Settings editor for humans
+
+#### O2.1 A mistake is refused, naming it
+
+- **Given** a person sets an agent's role to one that does not exist,
+- **when** they save,
+- **then** nothing is saved, and the refusal names the setting that is wrong and why.
+
+#### O2.2 A key is set, never shown again
+
+- **Given** provider A is read with a key,
+- **when** a person sets A's key in the editor,
+- **then** from then on the editor shows only whether the key is set and where it is kept, never its value. Removing it asks for a confirmation first.
+
+#### O2.3 Sign-in status per provider
+
+- **Given** A's login is missing on this computer,
+- **when** a person opens the editor,
+- **then** A shows a warning that says what is missing and the one step that fixes it.
+
+#### O2.4 See the order before saving
+
+- **Given** a person changed which agents play "coding-medium", without saving,
+- **when** they ask to see the order for "coding-medium",
+- **then** they see the order routing would give now with those changes, each agent's room and the window that limits it, or why it is skipped. Nothing is saved.
+
+#### O2.5 Someone else saved first
+
+- **Given** a person opened the editor at 10:00, and an agent changed the settings at 10:05,
+- **when** the person saves at 10:10,
+- **then** the save is refused because the settings changed, and the person can load the new ones and make their change again ([C2](#constraints)).
+
+### O3. Change history
+
+#### O3.1 Who, why and what
+
+- **Given** an agent lowers provider A's short-window limit from 95% to 90% and says why,
+- **when** the change is saved,
+- **then** the history keeps who made it, the reason, a short description of what changed, and the settings as they were before.
+
+#### O3.2 Going back
+
+- **Given** the history has changes 1 to 12,
+- **when** someone goes back to before change 10,
+- **then** the settings are as they were before change 10, and going back is itself a new change, so it can be undone too.
+
+#### O3.3 Going back never spends beyond the plan
+
+- **Given** paid overage ([O9](#o9-paid-overage)) was turned off after change 10, and a reset was marked ([O6](#o6-reset-available)) after change 11,
+- **when** someone goes back to before change 10,
+- **then** paid overage stays off and the reset stays marked: going back never changes what [D3](#d3-who-may-spend-beyond-the-plan) protects.
+- **Why:** an undo meant for an agent's settings must not turn on spending nobody chose again.
+
+#### O3.4 How much is kept
+
+- **Given** there have been 80 changes,
+- **when** someone looks at the history,
+- **then** at least the last 50 are there.
+
+### O4. Settings shared across computers
+
+#### O4.1 What is shared and what stays
+
+- **Given** a person chooses a shared place, such as a folder a sync service keeps the same on every computer,
+- **when** the change is made,
+- **then** the settings and their history move there. The readings, the credentials and the reports of used-up windows stay on each computer.
+
+#### O4.2 The place already has settings
+
+- **Given** another computer chose the same place first,
+- **when** this computer chooses it,
+- **then** the person is asked whether to use the settings already there or replace them with this computer's. Replaced settings stay in the place's history.
+
+#### O4.3 The shared settings cannot be used
+
+- **Given** the shared settings cannot be reached, are damaged, or were written by a newer version of the software,
+- **when** an agent asks who should do work,
+- **then** routing uses the copy this computer kept at its last good read, the answer says so and why, and any change is refused until the shared settings can be used again.
+- **Why:** a computer never stops routing because the shared place is offline, and never overwrites settings it cannot read.
+
+#### O4.4 Copies left by a sync service
+
+- **Given** the sync service left a conflicting copy next to the shared settings,
+- **when** the settings are read,
+- **then** only the shared settings themselves are used, and the copy is pointed out so the person can deal with it.
+
+#### O4.5 Back to this computer
+
+- **Given** this computer uses the shared settings,
+- **when** the person brings them back to this computer,
+- **then** this computer keeps the settings as the shared ones are at that moment.
+
+### O5. Reserve
+
+#### O5.1 The reserve is never planned
+
+- **Given** provider A has a 20% reserve, and A's weekly window is 80% spent with 3 of its 7 days left,
+- **when** routing considers A's agents,
+- **then** they are skipped, and the reason names the weekly window: what is left is the reserve. The reserve applies to long windows only; short windows keep their limit ([N4.2](#n42-a-short-window-nearly-full-takes-no-new-work)).
+
+#### O5.2 A reserve does not lower a provider's rank
+
+- **Given** A has a 20% reserve and its weekly window is 40% spent, B has no reserve and its weekly window is 50% spent, and both windows are halfway through,
+- **when** routing ranks them,
+- **then** both are exactly on pace, and neither ranks below the other because of A's reserve.
+- **Why:** pace is measured against what may be planned. With the reserve set aside, A may plan 80%, and halfway through it has spent half of that.
+
+#### O5.3 Releasing the reserve
+
+- **Given** A has a 20% reserve, its weekly window resets Thursday at 02:00 and its monthly window resets on the 1st, and on Tuesday the reserve is released,
+- **when** routing considers A until Thursday at 02:00,
+- **then** A's long windows may be planned to 100%, A ranks by its room like any other, and its short windows keep their limit. At Thursday 02:00, the earliest of those resets, the reserve holds again by itself, with no reading needed.
+
+#### O5.4 Nothing to release against
+
+- **Given** none of A's long windows has a known reset,
+- **when** someone tries to release A's reserve,
+- **then** it is refused, and the reason says to read A first.
+
+#### O5.5 Only whom the user chose
+
+- **Given** the user answered [D3](#d3-who-may-spend-beyond-the-plan) with "only a person",
+- **when** an agent tries to release A's reserve,
+- **then** it is refused, and the reason says only a person may. The same holds for marking a reset ([O6](#o6-reset-available)) and paid overage ([O9](#o9-paid-overage)).
+
+### O6. Reset available
+
+#### O6.1 The marked provider goes first
+
+- **Given** A is marked as having a reset to use; A's agent has less room than B's; A's 5-hour window is 97% spent with a 95% limit, and A has a 20% reserve,
+- **when** an agent asks who should do work,
+- **then** A's agent comes first, B's follows as the fallback, and neither A's reserve nor its short-window limit holds back A. A window at 100% still counts as spent.
+- **Why:** the reset will give A a fresh allowance anyway, so whatever A has left is worth spending now.
+
+#### O6.2 One at a time
+
+- **Given** A is marked,
+- **when** B is marked,
+- **then** A no longer is.
+
+#### O6.3 The mark ends by itself
+
+- **Given** A was marked, and a live reading since then showed its most spent window at 70%,
+- **when** a later live reading, after the reset, shows that window at 3%,
+- **then** the mark ends by itself. It ends at the first live reading at 5% or less after a reading above 10%; a mark on a provider that never goes above 10% stays until someone clears it.
+
+### O7. Role escalation
+
+#### O7.1 The next role up fills the gap
+
+- **Given** "coding-light" escalates to "coding-medium", and an agent asks for two candidates for "coding-light", which has only one agent with room,
+- **when** routing answers,
+- **then** the "coding-light" agent comes first, the best "coding-medium" agent follows and says it came from "coding-medium", and the answer lists the roles it asked.
+
+#### O7.2 Never down, never in a loop
+
+- **Given** a person sets "coding-medium" to escalate to "coding-light", where "coding-light" already escalates to "coding-medium",
+- **when** they save,
+- **then** the change is refused because the chain would loop. A role with no next role up never escalates.
+
+#### O7.3 An agent is listed once
+
+- **Given** an agent plays both "coding-light" and "coding-medium" and was skipped for "coding-light",
+- **when** routing escalates to "coding-medium",
+- **then** that agent is not listed a second time.
+
+#### O7.4 A role a chain names stays
+
+- **Given** "coding-light" escalates to "coding-medium",
+- **when** someone removes "coding-medium",
+- **then** it is refused until the chain no longer names it.
+
+### O8. Turn a provider off
+
+#### O8.1 Off means left alone
+
+- **Given** provider A is turned off,
+- **when** anyone asks for usage, a fresh reading or a model list,
+- **then** A is never asked, routing never picks A's agents, and A's last reading is shown as off. A's news ([N8](#n8-follow-each-providers-changes-use-time)) is not counted, and the human view ([O1](#o1-human-view)) leaves A out.
+
+#### O8.2 On again, as it was
+
+- **Given** A was off for a week, with its windows, agents and roles kept,
+- **when** A is turned on again,
+- **then** every one of them is back as it was.
+
+### O9. Paid overage
+
+#### O9.1 Turning it on
+
+- **Given** provider A's plan lets the user pay beyond the allowance,
+- **when** whom the user chose in [D3](#d3-who-may-spend-beyond-the-plan) turns paid overage on for A,
+- **then** it asks for a confirmation that names A before it takes effect.
+
+#### O9.2 Past 100%, as a safety net only
+
+- **Given** the user answered [D5](#d5-what-paid-overage-allows) with "a safety net only", paid overage is on for A, and A's weekly window is 100% spent,
+- **when** routing considers A's agents,
+- **then** they are skipped, and the reason names the weekly window, as without overage.
+
+#### O9.3 Past 100%, new work too
+
+- **Given** the user answered [D5](#d5-what-paid-overage-allows) with "new work too", paid overage is on for A, A's weekly window is 100% spent, and B's agent has room,
+- **when** an agent asks who should do work that both can play,
+- **then** B's agent comes first and A's agent follows; A's agent is not skipped as spent, and the answer says it runs on paid overage.

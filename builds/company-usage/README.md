@@ -1,6 +1,6 @@
 # company-usage
 
-- **Builder:** tineira
+- **Builder:** [Tomas Neira](https://github.com/tineira)
 - **Built from:** none. It was built first, from 2026-11-16 to 2026-12-06, and the spec was written from it on 2026-12-06.
 - **Built with:** Claude Code and other coding agents, working from written issues, with the builder deciding along the way.
 - **Runs on:** Windows. A command that agents call before they start work, and a tray app with a usage panel and a settings window.

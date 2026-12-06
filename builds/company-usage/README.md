@@ -9,7 +9,7 @@
 
 ## What I chose
 
-- **Providers ([D1](../../SPECIFICATION.md#d1-providers)):** Anthropic, OpenAI, Google, xAI through a Cursor plan, and Z.ai (turned off since its key lost its coding plan). Two of them are read an undocumented way; see [`PATTERNS.md`](../../PATTERNS.md).
+- **Providers ([D1](../../SPECIFICATION.md#d1-providers)):** Anthropic, OpenAI, Google, xAI through a Cursor plan, and Z.ai (turned off since its key lost its coding plan). Two of them are read in an undocumented way; see [`PATTERNS.md`](../../PATTERNS.md).
 - **Optional blocks ([D2](../../SPECIFICATION.md#d2-optional-blocks)):** O1 to O10. Not O11: adding a provider means changing the code.
 - **Who may spend beyond the plan ([D3](../../SPECIFICATION.md#d3-who-may-spend-beyond-the-plan)):** only a person turns on paid overage or marks a reset; a person or an agent may release the reserve.
 - **Paid overage ([D5](../../SPECIFICATION.md#d5-what-paid-overage-allows)):** in practice, a safety net only.

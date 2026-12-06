@@ -61,7 +61,7 @@ The building agent asks each of these at build time. The answers belong to the u
 - **Question:** which AI providers do you pay for, and which ones should be routed to?
 - **Then, for each provider included:** the agent researches how to read its usage, tells the user what kind of way it found before using it, and the user picks when there is more than one ([B3](#b3-the-user-picks-how-a-provider-is-read)). The kinds, from most to least stable: an official, documented way; the provider's own tool reporting it; reading what the provider's tool keeps on the machine; an undocumented way, which may break without notice and may go against the provider's terms.
 - **If the only way to read a provider spends its allowance,** for example by sending it a prompt, the agent says so before using it: what each reading costs and how often it would read. The user chooses whether to accept that cost, enter the usage by hand, or leave the provider out ([B7](#b7-a-way-to-read-that-spends-allowance)).
-- **Recommendation:** include every provider the user pays for; read each one the most stable way available, and one that spends nothing.
+- **Recommendation:** include every provider the user pays for; read each one in the most stable way available that spends nothing.
 
 ### D2. Optional blocks
 
@@ -753,7 +753,7 @@ A build made to measure reads only the providers chosen at build time ([D1](#d1-
 
 #### O11.2 Nothing runs before the user approves
 
-- **Given** the user adds a description of provider E that starts a program on the machine, or reads E an undocumented way,
+- **Given** the user adds a description of provider E that starts a program on the machine, or reads E in an undocumented way,
 - **when** it is added,
 - **then** the user is shown the kind of way it is ([D1](#d1-providers)) and what it will run, and nothing of it runs until the user approves. A way that spends E's allowance is shown with its cost, as in [B7](#b7-a-way-to-read-that-spends-allowance). An approved description that changes asks for approval again.
 - **Why:** a description someone else wrote runs with the user's rights and next to the user's credentials.

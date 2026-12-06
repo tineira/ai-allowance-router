@@ -14,7 +14,7 @@ Anyone who runs AI agents on more than one AI subscription and would rather not 
 
 - What it reports for each subscription matches what that provider itself shows.
 - An agent is never sent to a subscription with no room while another one that can do the work has room.
-- When it cannot read a subscription, it says so, and says since when.
+- When it cannot read a subscription, it says so, why, and how old its last good reading is.
 
 ## What is here
 

@@ -51,4 +51,4 @@ The same reading in dark theme, with a reset marked as available for one provide
 
 ## What I thought of the experience
 
-_To be written by the builder._
+My case is a special one: I did not build it from the spec; the spec came from it. Even so, I love exercises like this one, finding out new things along the way, and thinking about what the future will look like, with how fast everything is changing with AI. I like the idea of an open spec, and I hope this experiment works.

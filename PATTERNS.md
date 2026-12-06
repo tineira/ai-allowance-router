@@ -27,8 +27,8 @@ Several of these ways were first worked out by the [Omarchy](https://github.com/
 
 - **Helps with:** [N2](SPECIFICATION.md#n2-read-the-usage-use-time), [N8](SPECIFICATION.md#n8-follow-each-providers-changes-use-time).
 - **Kind:** undocumented. It reads the login Claude Code keeps on the machine.
-- **The way:** take the access token from the login file Claude Code keeps in its configuration folder, and ask the usage endpoint that Claude Code's own usage screen asks. It returns the 5-hour window, the weekly window and the weekly windows of single models, which are part of the general weekly one. Its numbers are percentages: 0.6 means 0.6%, not 60%. The model list comes from the provider's model list with the same login.
-- **When the login has run out, or the endpoint refuses it:** do not renew the token yourself. Ask Claude Code to report its own login status, which sends no prompt and renews the login as a side effect, then read the file again and ask once more. One renewal and one retry per read, never a loop.
+- **The way:** take the access token from the login file Claude Code keeps in its configuration folder, and ask the usage endpoint that Claude Code's own usage screen asks. It returns the 5-hour window, the weekly window and the weekly windows of single models, which are part of the general weekly one. Take the single-model windows from the list that carries each model's display name; the older fixed fields for single models are left behind and no longer match. Its numbers are percentages: 0.6 means 0.6%, not 60%. The model list comes from the provider's model list with the same login.
+- **When the login has run out, or the endpoint refuses it:** do not renew the token yourself. Ask Claude Code to report its own login status, which sends no prompt and renews the login as a side effect, then read the file again and ask once more. One renewal and one retry per read, never a loop. Give the renewal 60 seconds, run it with no window and discard what it prints. If the login is still out of date after it, send nothing.
 - **Last verified:** 2026-12-06.
 - **How to tell it stopped working:** the endpoint refuses the login even after a renewal, or the numbers differ from what Claude Code's usage screen shows.
 - **Why it works:** it is the same request Claude Code makes for its own usage screen, with the login Claude Code already keeps fresh.
@@ -37,8 +37,8 @@ Several of these ways were first worked out by the [Omarchy](https://github.com/
 
 - **Helps with:** [N2](SPECIFICATION.md#n2-read-the-usage-use-time), [N3.2](SPECIFICATION.md#n32-an-effort-the-model-does-not-offer), [N8](SPECIFICATION.md#n8-follow-each-providers-changes-use-time).
 - **Kind:** the provider's own tool reporting it.
-- **The way:** start Codex in its app-server mode, which takes requests and sends no prompt, and ask it for the account's rate limits. When it reports several limit buckets, read every bucket and ignore the single-bucket summary, so nothing is counted twice. A spending cap can come without any window: its reset time is known, but not its period. The same server lists the models, with the efforts each model offers.
-- **A login with an API key** has no plan windows: read it as a live answer with no windows, and do not start Codex when there is no subscription login.
+- **The way:** start Codex in its app-server mode, which takes requests and sends no prompt, and ask it for the account's rate limits. When it reports several limit buckets, read every bucket and ignore the single-bucket summary, so nothing is counted twice. A spending cap can come without any window: its reset time is known, but not its period. Name each window by its length, not by the slot it arrives in, and put a named bucket's name in front ("Spark Weekly"). An account out of credits is reported as its own state, apart from a window at 100%. The same server lists the models, page by page, with the efforts each model offers.
+- **A login with an API key** has no plan windows: read it as a live answer with no windows, and do not start Codex when there is no subscription login. The login may live in the system's credential store, so a missing login file alone does not prove there is no login.
 - **Last verified:** 2026-12-06.
 - **How to tell it stopped working:** the server stops answering the rate-limit request, or the buckets differ from what the ChatGPT usage page shows.
 - **Why it works:** it asks Codex itself, which knows its own plan's limits.
@@ -47,8 +47,9 @@ Several of these ways were first worked out by the [Omarchy](https://github.com/
 
 - **Helps with:** [N2](SPECIFICATION.md#n2-read-the-usage-use-time), [N8](SPECIFICATION.md#n8-follow-each-providers-changes-use-time).
 - **Kind:** the provider's own tool reporting it.
-- **The way:** run Antigravity's usage report without a session. It prints one line per window: group, window, the share **remaining** (turn it into the share spent) and the reset time. The model list comes from its models command.
-- **On Windows:** turn off Antigravity's automatic update for that run. Otherwise its updater starts in the background and flashes a window every so often.
+- **The way:** run Antigravity's usage report without a session. It prints one line per window: group, window, the share **remaining** (turn it into the share spent) and the reset time. Rows for a single model (a group named after a model, with its own weekly limit) become windows of their own, named after the model. When Antigravity is not installed, the reading is unknown; when it fails, the last reading is kept as old. The model list comes from its models command; a notice to update, or a line saying it could not fetch the list, is a failed read, not an empty list.
+- **On Windows:** turn off Antigravity's automatic update for each run, the usage report and the model list alike. Otherwise its updater starts in the background and flashes a window every so often.
+- **It spends nothing, if it reaches Antigravity as a command.** The usage report is a command Antigravity answers by itself: a real prompt leaves a saved conversation in Antigravity, and usage reads leave none (checked 2026-12-06 over 506 saved conversations). Start Antigravity directly, never through a shell that rewrites arguments: Git Bash on Windows turns the leading slash of the usage command into a folder path, and Antigravity then receives a real prompt, answers it with the model and spends tokens.
 - **Last verified:** 2026-12-06.
 - **How to tell it stopped working:** the report no longer prints that table, or windows appear and disappear between readings ([N8.6](SPECIFICATION.md#n86-a-window-that-is-gone)).
 - **Why it works:** it is the report Antigravity shows its own users.
@@ -57,8 +58,8 @@ Several of these ways were first worked out by the [Omarchy](https://github.com/
 
 - **Helps with:** [N2](SPECIFICATION.md#n2-read-the-usage-use-time), [N8](SPECIFICATION.md#n8-follow-each-providers-changes-use-time).
 - **Kind:** undocumented. It asks the service behind Cursor's usage dashboard.
-- **The way:** with a Cursor API key whose only permission is signing in to the Cursor command line, trade the key for an access token the way Cursor's command line does, and ask the dashboard service for the current period's usage with that token. The key goes only to that exchange. Use the percentages Cursor reports: dividing spend by the limit reads past them, because bonus usage is spend with no allowance behind it. The included meters run on the billing cycle, unless the plan says its included allowance is weekly. The model list comes from Grok's command line.
-- **Without a key:** the Cursor command line's or the editor's own login also works, but on 2026-11-22 the command line moved its login into the system's credential store and the editor's token was refused. The key is the steadier way.
+- **The way:** with a Cursor API key whose only permission is signing in to the Cursor command line, trade the key for an access token the way Cursor's command line does, and ask the dashboard service for the current period's usage with that token. The key goes only to that exchange. Use the percentages Cursor reports: dividing spend by the limit reads past them, because bonus usage is spend with no allowance behind it. The included meters run on the billing cycle, unless the plan says its included allowance is weekly; the plan can say so in several forms, and its reset can arrive in seconds or milliseconds. When asking for the plan fails, keep the billing-cycle dates and go on. The on-demand meter comes from the individual spending limit and the amount used, in cents; drop it when the limit is 0, and it keeps the billing cycle even when the included allowance is weekly. These meters carry no length of their own, so their lengths come from their names or from the user. The model list comes from Grok's command line: strip its color codes, read the models under its "available models" header, and treat any other shape as a failed read.
+- **Without a key:** the Cursor command line's or the editor's own login also works, but on 2026-11-22 the command line moved its login into the system's credential store and the editor's token was refused. The key is the steadier way. An exchange that answers without a token is not a sign-in: do not go on to the dashboard. A command-line login whose token has lapsed gives way to the editor's.
 - **Last verified:** 2026-12-06.
 - **How to tell it stopped working:** the exchange or the dashboard refuses the token, or the meters differ from Cursor's usage dashboard.
 - **Why it works:** it is what Cursor's own dashboard asks, signed in the way Cursor's command line signs in.
@@ -67,8 +68,8 @@ Several of these ways were first worked out by the [Omarchy](https://github.com/
 
 - **Helps with:** [N2](SPECIFICATION.md#n2-read-the-usage-use-time), [N2.7](SPECIFICATION.md#n27-no-login-or-no-plan-no-reading), [N8](SPECIFICATION.md#n8-follow-each-providers-changes-use-time).
 - **Kind:** an official way, with the user's API key.
-- **The way:** ask the quota monitor of the coding plan with the API key. It returns a rolling 5-hour window and a weekly one, with reset times in milliseconds. Keys for the global service and for the service in China go to different hosts. The model list comes from the coding plan's model list with the same key.
-- **A key with no coding plan:** the service still answers as a success, but with no data and a message about the coding plan. Read that as no plan ([N2.7](SPECIFICATION.md#n27-no-login-or-no-plan-no-reading)), not as a plan with no windows.
+- **The way:** ask the quota monitor of the coding plan with the API key. It returns a rolling 5-hour window and a weekly one, with reset times in milliseconds. Send the key itself, with no prefix. Keys for the global service and for the service in China go to different hosts, chosen by the name the key is kept under. Keep only the 5-hour and the weekly windows; the service also lists others. The model list comes from the coding plan's model list with the same key; its model names may carry the coding plan's prefix, so compare them with and without it. Its models offer the efforts low, high and max, which is known even without the list.
+- **A key with no coding plan:** the request itself succeeds, but the answer says it did not, carries no data, and has a message about the coding plan. Read that as no plan ([N2.7](SPECIFICATION.md#n27-no-login-or-no-plan-no-reading)), not as a plan with no windows.
 - **Last verified:** before 2026-11-23. After that date the key in use had no coding plan, so it could not be checked again.
 - **How to tell it stopped working:** the answer has neither windows nor the no-plan message.
 - **Why it works:** it is the provider's own quota service for the coding plan.
@@ -114,3 +115,19 @@ Several of these ways were first worked out by the [Omarchy](https://github.com/
 - **Last verified:** 2026-11-16.
 - **How to tell it stopped working:** a view or an agent waits with no answer.
 - **Why it works:** a provider's tool can hang on a prompt or an update; stopping it keeps the other providers moving.
+
+### How each tool takes the model and the effort
+
+- **Helps with:** [N5](SPECIFICATION.md#n5-answer-the-agent-use-time).
+- **The way:** Claude Code takes the model and the effort as two options. Codex takes the model as an option and the reasoning effort as a configuration setting given on the same call. Antigravity takes no effort option: the effort is the end of the model's name. Grok takes the model and a reasoning-effort option. OpenCode takes the model and the effort joined by a hash sign. With no effort, each takes the model alone. None of these needs an option that changes the tool's permissions.
+- **Last verified:** 2026-12-06.
+- **How to tell it stopped working:** the tool refuses the option, or runs at a different effort than asked.
+- **Why it works:** these are the options each tool documents for its own users.
+
+### A window's length from its name
+
+- **Helps with:** [N2.10](SPECIFICATION.md#n210-what-a-window-may-lack), [N4.5](SPECIFICATION.md#n45-what-routing-cannot-judge-is-skipped).
+- **The way:** when a provider gives a window without its length, a name such as "5h", "Weekly" or "Monthly" says it. Use it only when the provider gives none, and let the user correct it.
+- **Last verified:** 2026-12-06.
+- **How to tell it stopped working:** a window's pace mark sits far from where its reset says it should.
+- **Why it works:** providers name their windows after their length.

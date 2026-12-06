@@ -44,10 +44,11 @@ Your agent writes its own executable tests from these cases, in whatever form fi
 
 These hold in every case, at both moments, in the core and in every optional block.
 
-- **C1. A credential is never shown.** A password, key, token or session never appears in anything the software or the building agent shows, prints, logs, answers or saves outside the place the user keeps it. When filling in an answer would reveal one, that part of the answer is withheld and the answer says it was withheld.
-- **C2. A change never silently overwrites another.** When two changes to the user's settings are made at the same time, by people or agents, neither one is lost without notice: the second is refused, says why, and can be made again on top of the first.
+- **C1. A credential is never shown.** A password, key, token or session never appears in anything the software or the building agent shows, prints, logs, answers or saves outside the place the user keeps it. When an answer would reveal one, the whole value it is in is withheld, or the whole answer when cutting part of it could change what it means, and the answer says so.
+- **C2. A change never silently overwrites another.** A change to the user's settings is applied to them as they are at that moment and touches only what it changes, so changes to different settings made at the same time, by people or agents, all hold. A change worked out on a view of the settings that has changed since, such as an editor opened before someone else saved, is refused, says why, and can be made again on top.
 - **C3. One provider never stops another.** When one provider cannot be read, or one of its credentials cannot be found, the other providers are read and routed as usual.
-- **C4. Spending beyond the plan follows the user's answer to [D3](#d3-who-may-spend-beyond-the-plan).** Whatever lets work spend more than the plan allows (paid overage, a reset marked as available, a released reserve) can be turned on only by whom the user chose.
+- **C4. Spending beyond the plan follows the user's answer to [D3](#d3-who-may-spend-beyond-the-plan).** Whatever lets work spend more than the plan allows (paid overage, a reset marked as available, a released reserve) can be turned on only by whom the user chose for it.
+- **C5. Reading the usage leaves the user's things alone.** Reading a provider never rewrites the user's logins or any other file of the provider's tools, and never looks through the user's sessions, conversations or history. It spends none of the provider's allowance, unless the user accepted a way that does ([D1](#d1-providers)).
 
 ## Mandatory decisions
 
@@ -57,7 +58,8 @@ The building agent asks each of these at build time. The answers belong to the u
 
 - **Question:** which AI providers do you pay for, and which ones should be routed to?
 - **Then, for each provider included:** the agent researches how to read its usage, tells the user what kind of way it found before using it, and the user picks when there is more than one ([B3](#b3-the-user-picks-how-a-provider-is-read)). The kinds, from most to least stable: an official, documented way; the provider's own tool reporting it; reading what the provider's tool keeps on the machine; an undocumented way, which may break without notice and may go against the provider's terms.
-- **Recommendation:** include every provider the user pays for; read each one the most stable way available.
+- **If the only way to read a provider spends its allowance,** for example by sending it a prompt, the agent says so before using it: what each reading costs and how often it would read. The user chooses whether to accept that cost, enter the usage by hand, or leave the provider out ([B7](#b7-a-way-to-read-that-spends-allowance)).
+- **Recommendation:** include every provider the user pays for; read each one the most stable way available, and one that spends nothing.
 
 ### D2. Optional blocks
 
@@ -68,9 +70,9 @@ The building agent asks each of these at build time. The answers belong to the u
 ### D3. Who may spend beyond the plan
 
 - **Asked only when** a chosen block lets work spend beyond the plan (the reserve, a reset available, paid overage).
-- **Question:** who may turn these on: only you, or also an agent?
+- **Question, for each of these that a chosen block offers:** who may turn it on: only you, or also an agent? Each one gets its own answer.
 - **Options:** *only a person*: an agent that tries is refused and told why. *A person or an agent*: either may, and the change records who did it.
-- **Recommendation:** only a person. These cost money or spend what was kept for later.
+- **Recommendation:** only a person for paid overage, which costs money, and for marking a reset. For releasing the reserve, either is reasonable: it only spends what the user set aside, until the next reset.
 
 ### D4. Roles and agents
 
@@ -125,6 +127,13 @@ The building agent asks each of these at build time. The answers belong to the u
 - **when** an agent builds the software again,
 - **then** it reuses the earlier answers and asks only the new decision.
 
+#### B7. A way to read that spends allowance
+
+- **Given** the only way the agent found to read provider A sends A a short prompt, which spends a little of A's allowance each time,
+- **when** it presents that way,
+- **then** it says what one reading costs and how often the software would read A, and asks whether the user accepts that cost, prefers to enter A's usage by hand, or leaves A out. It uses that way only if the user accepts.
+- **And** once accepted, A is read no more often than the user agreed, and A's reading says that reading it has a cost.
+
 ### N2. Read the usage (use time)
 
 #### N2.1 What a reading holds
@@ -163,13 +172,34 @@ The building agent asks each of these at build time. The answers belong to the u
 - **Given** A answers at 12:00 that it should not be asked again for 10 minutes,
 - **when** anyone asks for a fresh reading of A at 12:05,
 - **then** A is not asked; its last reading is returned as old. At 12:10 A may be asked again.
+- **And** when A asks to wait without saying how long, it is not asked again for 15 minutes. The wait holds even when someone asks for a fresh reading.
 
 #### N2.7 No login or no plan: no reading
 
-- **Given** A has a reading from yesterday, and today A answers that there is no login, or that the account has no plan,
+- **Given** A has a reading from yesterday, and today there is no login for A on the machine, or A answers that the account has no plan,
 - **when** A is read,
 - **then** A's reading becomes unknown, the kept one is dropped, and the answer says why.
 - **Why:** a kept reading would look usable again as soon as its windows reset, and work would be sent to an account with no allowance.
+- **And** answers like these are not live readings, so days of them never make one of A's windows gone ([N8.6](#n86-a-window-that-is-gone)).
+
+#### N2.8 A login that is refused or out of date
+
+- **Given** A has a reading from 11:40, and at 12:00 A refuses the login it is asked with, or the login is out of date and cannot be renewed,
+- **when** A is read,
+- **then** the 11:40 reading is kept and returned as old, and the answer says why ([N7.1](#n71-the-last-good-reading-and-why)).
+- **Why:** unlike [N2.7](#n27-no-login-or-no-plan-no-reading), the account still has its plan; only the way in needs fixing.
+
+#### N2.9 An answer that is not a reading
+
+- **Given** A answers with something that is not a usage report, such as an error page or a report in a shape nobody knows,
+- **when** A is read,
+- **then** it counts as a failed read ([N2.5](#n25-a-failed-read-keeps-the-last-good-one)), not as a reading with no windows. A report that is valid and has no windows, such as an account whose plan has none, is a live reading with no windows.
+
+#### N2.10 What a window may lack
+
+- **Given** A reports a window without a reset time, and another without its length,
+- **when** A is read,
+- **then** both windows are kept: the first with its reset unknown, the second with its length unknown. When A does not give a window's length, the user may set it; when A gives it, A's length wins.
 
 ### N3. Agents and roles (use time)
 
@@ -184,6 +214,7 @@ The building agent asks each of these at build time. The answers belong to the u
 - **Given** agent X is set to effort "max", and A's model list says X's model offers only "low", "medium" and "high",
 - **when** routing considers X,
 - **then** X is skipped, and the reason names the effort that is not offered.
+- **And** when A's model list says nothing about which efforts X's model offers, or does not list the model at all, X is not skipped for its effort.
 
 #### N3.3 An unknown role is refused
 
@@ -191,6 +222,19 @@ The building agent asks each of these at build time. The answers belong to the u
 - **when** an agent asks who should do work for "backend",
 - **then** the request is refused, and the answer lists the known roles.
 - **Why:** an empty answer would read as "nobody has room".
+- **And** a refused request changes nothing: no state is kept, and no provider or model list is asked.
+
+#### N3.4 No role: every agent
+
+- **Given** an agent asks who should do work without naming a role,
+- **when** routing answers,
+- **then** it considers every agent, including agents with no role.
+
+#### N3.5 Settings with a mistake
+
+- **Given** the user's settings have a mistake, such as an agent playing a role that does not exist,
+- **when** anyone asks for usage or for who should do work,
+- **then** the usage is read and shown as usual; routing is refused with a message that names the mistake and where the settings are; and the settings are never repaired or overwritten by the software.
 
 ### N4. Decide who gets the work (use time)
 
@@ -205,7 +249,7 @@ The building agent asks each of these at build time. The answers belong to the u
 
 - **Given** the user set provider A's short-window limit at 95%, and A's 5-hour window is 96% spent,
 - **when** an agent asks who should do work that A's agents can play,
-- **then** A's agents are skipped, and the reason names the 5-hour window.
+- **then** A's agents are skipped, and the reason names the 5-hour window. At exactly 95% they are skipped too.
 - **Why:** work started that close to the limit is likely to be cut off midway.
 
 #### N4.3 A spent window
@@ -225,6 +269,7 @@ The building agent asks each of these at build time. The answers belong to the u
 - **Given** A's reading is unknown, or one of the windows an agent spends has no known length,
 - **when** routing considers that agent,
 - **then** it is skipped, with the reason.
+- **And** an old reading is not a reason to skip: routing uses it, as the best that is known.
 
 #### N4.6 Every skip has a reason
 
@@ -237,6 +282,7 @@ The building agent asks each of these at build time. The answers belong to the u
 - **Given** the agent asking wrote the work and wants a review from someone else,
 - **when** it asks for a reviewer and leaves out its own model, or its whole provider, or its tool,
 - **then** every agent that matches what was left out is skipped as excluded.
+- **And** a value that matches nothing is pointed out, so a typo does not go unnoticed.
 
 #### N4.8 Several from different providers
 
@@ -249,6 +295,24 @@ The building agent asks each of these at build time. The answers belong to the u
 - **Given** only two agents for a role have room,
 - **when** an agent asks for three,
 - **then** it gets the two, and the answer says one is missing.
+
+#### N4.10 The provider says the account is out of credits
+
+- **Given** A's windows are below 100%, but A reports that the account is out of credits,
+- **when** routing considers A's agents,
+- **then** they are skipped, and the reason says A is out of credits. A window at 95% or 100% is never read as "out of credits" by itself.
+
+#### N4.11 An agent that spends several windows
+
+- **Given** agent X spends A's 5-hour window, which has plenty of room, and A's weekly window, which is close to its pace,
+- **when** routing ranks X,
+- **then** X ranks by the weekly window, its tightest, and the answer names that window as the one that limits X.
+
+#### N4.12 A window the reading does not show
+
+- **Given** agent X spends A's "model weekly" window, and A's latest reading does not list it,
+- **when** routing considers X,
+- **then** that window counts as not started (0% spent), until it counts as gone ([N8.6](#n86-a-window-that-is-gone)). If it is part of another window, X still spends that other one.
 
 ### N5. Answer the agent (use time)
 
@@ -270,6 +334,18 @@ The building agent asks each of these at build time. The answers belong to the u
 - **when** X is the answer,
 - **then** the answer names the model and effort and says it does not know how to give them to T, instead of guessing.
 
+#### N5.4 Only the model and the effort
+
+- **Given** an agent gets an answer for tool T,
+- **when** it reads what to give T,
+- **then** it finds only what sets the model and the effort. The answer never carries anything that changes T's permissions or skips T's own approvals; how the agent is launched beyond the model and the effort belongs to whoever launches it.
+
+#### N5.5 A model name that could change the launch
+
+- **Given** agent X's model name has spaces, starts with a dash, or holds characters that the tool could read as more instructions,
+- **when** routing considers X,
+- **then** X is skipped, and the reason says its model name is unsafe to pass to the tool.
+
 ### N6. An agent hit the limit (use time)
 
 #### N6.1 One window
@@ -282,7 +358,7 @@ The building agent asks each of these at build time. The answers belong to the u
 
 - **Given** an agent reports that provider A is used up without naming a window,
 - **when** it is reported,
-- **then** every window of A counts as spent until its own reset. A window whose reset is unknown, or already past, counts as spent for one hour.
+- **then** every window of A counts as spent until its own reset, including the windows A's agents spend that the last reading did not show. A window whose reset is unknown, or already past, counts as spent for one hour.
 
 #### N6.3 A reading clears the report
 
@@ -298,6 +374,7 @@ The building agent asks each of these at build time. The answers belong to the u
 - **when** anyone asks for A's usage at 12:00,
 - **then** the answer shows the 08:55 reading as old, with its age, says the latest read failed because the login is out of date, and says what the user can do about it.
 - **Why:** the software cannot know when the provider stopped answering, only when it last got a good reading. That age is what tells the user how far to trust it.
+- **And** each reason is said as itself: a login out of date, the provider's tool not found on the machine, or a renewal that did not finish in time each have their own message. The message stays until a good reading of A replaces it.
 
 #### N7.2 The others go on
 
@@ -318,6 +395,7 @@ The building agent asks each of these at build time. The answers belong to the u
 - **Given** A's model list was read yesterday, and today it has a model nobody has seen before, that no agent uses and that the user has not dismissed,
 - **when** the list is read,
 - **then** the model is announced as new until the user makes an agent with it or dismisses it.
+- **And** a model announced as new that leaves A's list and comes back is announced again.
 
 #### N8.3 A retired model
 
@@ -329,7 +407,7 @@ The building agent asks each of these at build time. The answers belong to the u
 
 - **Given** A's model list was read 3 hours ago,
 - **when** an agent asks who should do work,
-- **then** the list is not read again. It is read at most once a day unless the user asks for it.
+- **then** the list is not read again. It is read at most once a day unless the user asks for it, and never more than once a minute. After a failed read it is not read again for an hour; after A asks to wait, not for six hours, even if the user asks.
 
 #### N8.5 A new window
 
@@ -342,12 +420,27 @@ The building agent asks each of these at build time. The answers belong to the u
 - **Given** A's "model weekly" window has been missing from every live reading of A for 24 hours, over at least 3 readings,
 - **when** routing considers the agents that spend it,
 - **then** the window counts as gone: it no longer blocks anyone. An agent whose only windows are gone is skipped, and the reason says to pick new ones. An agent whose gone window was part of another one keeps spending that other one.
+- **And** a window that shows up again is no longer gone. Only live readings count toward the 24 hours and the 3 readings: a kept reading shown again is not a new one.
 
 #### N8.7 Forget or replace a gone window
 
 - **Given** "model weekly" is gone, and A now shows "model weekly v2",
 - **when** the user replaces the first with the second,
 - **then** every agent and setting that named the old window names the new one. Forgetting it instead removes it from every agent and setting.
+- **And** a window that live readings still show cannot be forgotten: it would come back as new at the next reading.
+
+#### N8.8 A model list that looks wrong
+
+- **Given** A's last good model list had 10 models,
+- **when** A's next list comes back empty, or with 1 model,
+- **then** it is not trusted: the last good list is kept, marked old, and no agent is marked retired because of it.
+- **Why:** a broken answer would otherwise retire every agent of A at once.
+
+#### N8.9 No settings, no judging
+
+- **Given** the user's settings cannot be read, or do not exist yet,
+- **when** the model lists are due,
+- **then** no model list is read, and nothing is announced as new or retired until the settings can be read.
 
 
 ## Optional blocks
@@ -365,6 +458,7 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 | [O7. Role escalation](#o7-role-escalation) | When a role has no room, routing asks the next role up, as the user chained them | |
 | [O8. Turn a provider off](#o8-turn-a-provider-off) | A provider is left out of everything without forgetting how it was set up | |
 | [O9. Paid overage](#o9-paid-overage) | A provider whose plan lets the user pay beyond the allowance may be used past 100% | |
+| [O10. Routing log](#o10-routing-log) | A record of what routing answered and why, to check its decisions later | |
 
 ### O1. Human view
 
@@ -405,19 +499,26 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 - **when** a person looks at A,
 - **then** A shows "3 new models · 1 window gone". When the settings editor ([O2](#o2-settings-editor-for-humans)) is chosen, each item leads to the place where it is handled.
 
+#### O1.7 What the view may change
+
+- **Given** a person is looking at the view,
+- **when** they act on it,
+- **then** they may choose the main provider, and, when the reserve block ([O5](#o5-reserve)) is chosen, release or hold a provider's reserve, as [D3](#d3-who-may-spend-beyond-the-plan) allows. Nothing else changes from the view. A reset marked elsewhere ([O6](#o6-reset-available)) shows in the view, with the provider it is for.
+
 ### O2. Settings editor for humans
 
 #### O2.1 A mistake is refused, naming it
 
 - **Given** a person sets an agent's role to one that does not exist,
 - **when** they save,
-- **then** nothing is saved, and the refusal names the setting that is wrong and why.
+- **then** nothing is saved, and the refusal names the setting that is wrong and why. The same holds for removing a role an agent still plays, listing a role twice, an agent naming a provider or tool that does not exist, and a share outside 0% to 100%.
 
 #### O2.2 A key is set, never shown again
 
 - **Given** provider A is read with a key,
 - **when** a person sets A's key in the editor,
 - **then** from then on the editor shows only whether the key is set and where it is kept, never its value. Removing it asks for a confirmation first.
+- **And** when the same key could come from more than one place, the editor says which one is in use. A blank or malformed key counts as not set. When the place a key is kept cannot be read, the key shows as unknown, not as not set.
 
 #### O2.3 Sign-in status per provider
 
@@ -444,6 +545,7 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 - **Given** an agent lowers provider A's short-window limit from 95% to 90% and says why,
 - **when** the change is saved,
 - **then** the history keeps who made it, the reason, a short description of what changed, and the settings as they were before.
+- **And** a change that does not say who makes it and why is refused. A change that would change nothing keeps no new version.
 
 #### O3.2 Going back
 
@@ -457,6 +559,7 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 - **when** someone goes back to before change 10,
 - **then** paid overage stays off and the reset stays marked: going back never changes what [D3](#d3-who-may-spend-beyond-the-plan) protects.
 - **Why:** an undo meant for an agent's settings must not turn on spending nobody chose again.
+- **And** when the current settings cannot be read, going back is refused, because what it must keep cannot be known; the refusal says how to recover.
 
 #### O3.4 How much is kept
 
@@ -470,7 +573,7 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 
 - **Given** a person chooses a shared place, such as a folder a sync service keeps the same on every computer,
 - **when** the change is made,
-- **then** the settings and their history move there. The readings, the credentials and the reports of used-up windows stay on each computer.
+- **then** the settings and their history move there. The readings, the credentials, the reports of used-up windows and a released reserve stay on each computer. Choosing the same place again changes nothing.
 
 #### O4.2 The place already has settings
 
@@ -484,6 +587,7 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 - **when** an agent asks who should do work,
 - **then** routing uses the copy this computer kept at its last good read, the answer says so and why, and any change is refused until the shared settings can be used again.
 - **Why:** a computer never stops routing because the shared place is offline, and never overwrites settings it cannot read.
+- **And** a computer that has no copy yet refuses to route and says why, rather than falling back to settings nobody chose. When the record of which place was chosen is itself damaged, the computer uses its own settings and says so.
 
 #### O4.4 Copies left by a sync service
 
@@ -495,7 +599,7 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 
 - **Given** this computer uses the shared settings,
 - **when** the person brings them back to this computer,
-- **then** this computer keeps the settings as the shared ones are at that moment.
+- **then** this computer keeps the settings as the shared ones are at that moment, and the shared place is left as it is.
 
 ### O5. Reserve
 
@@ -516,7 +620,8 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 
 - **Given** A has a 20% reserve, its weekly window resets Thursday at 02:00 and its monthly window resets on the 1st, and on Tuesday the reserve is released,
 - **when** routing considers A until Thursday at 02:00,
-- **then** A's long windows may be planned to 100%, A ranks by its room like any other, and its short windows keep their limit. At Thursday 02:00, the earliest of those resets, the reserve holds again by itself, with no reading needed.
+- **then** A's long windows may be planned to 100%, A ranks by its room like any other, and its short windows keep their limit. At Thursday 02:00, the earliest of those resets still ahead, the reserve holds again by itself, with no reading needed.
+- **And** the release keeps who made it and when. Releasing again replaces the earlier release, and holding the reserve ends a release at once. When what was released cannot be read, nothing counts as released.
 
 #### O5.4 Nothing to release against
 
@@ -526,9 +631,9 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 
 #### O5.5 Only whom the user chose
 
-- **Given** the user answered [D3](#d3-who-may-spend-beyond-the-plan) with "only a person",
+- **Given** the user answered [D3](#d3-who-may-spend-beyond-the-plan) with "only a person" for releasing the reserve,
 - **when** an agent tries to release A's reserve,
-- **then** it is refused, and the reason says only a person may. The same holds for marking a reset ([O6](#o6-reset-available)) and paid overage ([O9](#o9-paid-overage)).
+- **then** it is refused, and the reason says only a person may. The same holds for marking a reset ([O6](#o6-reset-available)) and paid overage ([O9](#o9-paid-overage)), each by its own answer.
 
 ### O6. Reset available
 
@@ -536,7 +641,7 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 
 - **Given** A is marked as having a reset to use; A's agent has less room than B's; A's 5-hour window is 97% spent with a 95% limit, and A has a 20% reserve,
 - **when** an agent asks who should do work,
-- **then** A's agent comes first, B's follows as the fallback, and neither A's reserve nor its short-window limit holds back A. A window at 100% still counts as spent.
+- **then** A's agent comes first, B's follows as the fallback, and neither A's reserve nor its short-window limit holds back A. A window at 100% still counts as spent, and every other reason to skip still holds: A turned off, an unknown reading, a window reported used up, an exclusion.
 - **Why:** the reset will give A a fresh allowance anyway, so whatever A has left is worth spending now.
 
 #### O6.2 One at a time
@@ -544,12 +649,14 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 - **Given** A is marked,
 - **when** B is marked,
 - **then** A no longer is.
+- **And** marking A again while it is marked changes nothing. When the change history ([O3](#o3-change-history)) is chosen, marking, clearing and the mark ending by itself each keep an entry, with the software itself as the author of the last.
 
 #### O6.3 The mark ends by itself
 
 - **Given** A was marked, and a live reading since then showed its most spent window at 70%,
 - **when** a later live reading, after the reset, shows that window at 3%,
 - **then** the mark ends by itself. It ends at the first live reading at 5% or less after a reading above 10%; a mark on a provider that never goes above 10% stays until someone clears it.
+- **And** A's most spent window decides, so one window back at 0% while another is not means the reset has not been used yet. Only live readings of A count: old, failed or unknown readings, and other providers' readings, change nothing.
 
 ### O7. Role escalation
 
@@ -557,7 +664,7 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 
 - **Given** "coding-light" escalates to "coding-medium", and an agent asks for two candidates for "coding-light", which has only one agent with room,
 - **when** routing answers,
-- **then** the "coding-light" agent comes first, the best "coding-medium" agent follows and says it came from "coding-medium", and the answer lists the roles it asked.
+- **then** the "coding-light" agent comes first, the best "coding-medium" agent follows and says it came from "coding-medium", and the answer lists the roles it asked. The asked role's agents come first even when an escalated agent has far more room, and a role that already has enough agents with room never escalates.
 
 #### O7.2 Never down, never in a loop
 
@@ -610,3 +717,23 @@ The user picks these at build time ([D2](#d2-optional-blocks)).
 - **Given** the user answered [D5](#d5-what-paid-overage-allows) with "new work too", paid overage is on for A, A's weekly window is 100% spent, and B's agent has room,
 - **when** an agent asks who should do work that both can play,
 - **then** B's agent comes first and A's agent follows; A's agent is not skipped as spent, and the answer says it runs on paid overage.
+
+### O10. Routing log
+
+#### O10.1 Every answer is recorded
+
+- **Given** the routing log is chosen,
+- **when** an agent asks who should do work for "review", leaving out provider B,
+- **then** the log keeps when it was asked, the role, what was left out, the first candidates with their room and the window that limits each, the agents skipped with their reasons, and any reset mark or escalation. It never keeps what to give the tool ([N5](#n5-answer-the-agent-use-time)), so it cannot hold a credential.
+
+#### O10.2 A preview leaves no trace
+
+- **Given** a person looks at the order for a role before saving ([O2.4](#o24-see-the-order-before-saving)),
+- **when** the order is shown,
+- **then** nothing is added to the log.
+
+#### O10.3 How long it is kept
+
+- **Given** the log has entries from 100 days ago,
+- **when** a new entry is added,
+- **then** the entries older than 90 days are dropped.

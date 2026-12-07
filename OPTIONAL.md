@@ -93,9 +93,9 @@ How the build tells a person from an agent is settled with the user at D6 and re
 
 #### O3.3 Going back never spends beyond the plan
 
-- **Given** paid overage ([O7](#o7-paid-overage)) is chosen, and was turned off after change 10,
+- **Given** paid overage ([O7](#o7-paid-overage)) or the reserve ([O4](#o4-reserve)) is chosen, and paid overage was turned off, or a reserve release ended, after change 10,
 - **when** someone goes back to before change 10,
-- **then** paid overage stays off: going back never turns on what D6 protects.
+- **then** paid overage stays off and the reserve stays held: going back never turns on what D6 protects.
 - **Why:** an undo meant for an agent's settings must not turn on spending nobody chose again.
 - **And** when the current settings cannot be read, going back is refused, because what it must keep cannot be known; the refusal says how to recover.
 

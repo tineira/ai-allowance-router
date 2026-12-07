@@ -39,7 +39,7 @@ For each goal of the spec: met, not met, or not shown, how it was shown, and whe
 
 ## What I adapted
 
-Every case marked adapted, in one place.
+Every case marked adapted, including those left out, in one place.
 
 | Case | What changed | Why | How the goals still hold |
 |---|---|---|---|
@@ -47,9 +47,9 @@ Every case marked adapted, in one place.
 
 ## Cases
 
-One row per case of the core and of the blocks you chose. **Result:** pass, adapted (changed to fit how the user works, with the goals and constraints still holding), fail, not applicable (the case's situation never came up, such as a B case), left out, or unclear; every result but pass has a note saying why. **Checked by:** a test, by hand with the user, or not checked.
+One row per case of the core and of the blocks you chose. **Result:** pass, adapted (changed, or left out because the user has no use for it, with the goals and constraints still holding; also listed under What I adapted), fail, not applicable (the case's situation never came up, such as a B case), or unclear; every result but pass has a note saying why. **Checked by:** a test, by hand with the user, or not checked.
 
-**Totals:** core <n> pass, <n> adapted, <n> fail, <n> not applicable, <n> left out, <n> unclear; chosen blocks, the same.
+**Totals:** core <n> pass, <n> adapted, <n> fail, <n> not applicable, <n> unclear; chosen blocks, the same.
 
 | Case | Result | Checked by | Note |
 |---|---|---|---|

@@ -21,26 +21,34 @@
 
 ## Goals
 
-| Goal | Met? | How it was shown |
-|---|---|---|
-| G1 | Yes | Each provider's reading compared by eye with the provider's own screen |
-| G2 | Yes | Its routing tests, and daily use routing agentic-os's work |
-| G3 | Yes | No reading sends a prompt; paid overage and releasing the reserve follow D6 |
-| G4 | Yes | The panel and the answers say why a provider cannot be read and how old its reading is |
-| G5 | Yes | agentic-os's coordinating agent asks it before every piece of work and reports limits to it |
+| Goal | Met? | How it was shown | Confirmed by the user? |
+|---|---|---|---|
+| G1 | Yes | Each provider's reading compared by eye with the provider's own screen | Yes, the builder |
+| G2 | Yes | Its routing tests, and daily use routing agentic-os's work | Yes, the builder |
+| G3 | Partly | No read through a provider's own tool leaves a conversation; paid overage and releasing the reserve follow D6. B6 was not run for every provider | Yes, the builder |
+| G4 | Yes | The panel and the answers say why a provider cannot be read and how old its reading is | Yes, the builder |
+| G5 | Yes | agentic-os's coordinating agent asks it before every piece of work and reports limits to it | Yes, the builder |
 
 ## Cases
 
 Not filled in case by case: the spec was written from this build and checked against its code and its 486 tests on 2026-12-06, before the review that shaped version 1.0. What is known:
 
-- **Close to 1.0:** the constraints, the core use-time cases and the blocks O1 to O9, as far as that check went.
+- **Close to 1.0:** the constraints, the core use-time cases and the blocks O1 to O9, as far as that check went, except for the differences below.
 - **Different from 1.0:**
   - Usage entered by hand ([U1.9](../../SPECIFICATION.md#u19-usage-entered-by-hand)) is not built.
   - A limit report clears at the next good read below 100%, with no wait after the report ([U5.3](../../SPECIFICATION.md#u53-when-a-report-stops-holding)).
   - With no settings yet, it starts from default settings it ships with instead of refusing ([U2.7](../../SPECIFICATION.md#u27-no-settings-yet)).
   - Paid overage never lists a provider as a paid last resort ([O7.2](../../OPTIONAL.md#o72-only-when-nobody-else-has-room)).
 - **Build-time cases:** B5, comparing the first reading with what the provider shows, was done by eye. B6, reads leave no trace, was checked for the reads that use a provider's own tool (no saved conversation). The rest did not apply: the build grew over three weeks, and each decision was made when it came up.
-- **Not built:** nothing of 1.0 beyond usage entered by hand.
+
+## What I adapted
+
+Nothing on purpose: the differences above come from building before the spec, not from adapting it.
+
+## Effort and use
+
+- **Building it took:** three weeks, from 2026-11-16 to 2026-12-06, about 146 commits, issue by issue.
+- **In use?** Yes, every day since mid-November, routing the work of agentic-os.
 
 ## Where the agent had to guess
 

@@ -21,6 +21,8 @@ Found a pattern that no longer works, or a better way? Update it, or add one, by
 ### Anthropic (Claude plans)
 
 - **Helps with:** [U1](SPECIFICATION.md#u1-read-the-usage).
+- **Kind:** none known within the terms.
+- **Last verified:** 2026-12-06, the terms.
 - **Terms (checked 2026-12-06):** Anthropic's [legal page for Claude Code](https://code.claude.com/docs/en/legal-and-compliance) says the sign-in of a Claude plan is meant only for ordinary use of Claude Code and Anthropic's own apps, and that other software may not collect, store or intermediate Claude.ai credentials or session tokens.
 - **The way:** none known within those terms, so this entry describes none. A way that takes the login Claude Code keeps on the machine and asks Anthropic's servers with it goes against them. A candidate to check is Claude Code reporting its own usage, as its usage screen does, if that can be read without a prompt ([C4](SPECIFICATION.md#c4-reading-the-usage-leaves-the-users-things-alone)). Until then, the user can enter usage by hand ([U1.9](SPECIFICATION.md#u19-usage-entered-by-hand)).
 - **What is known about the windows:** a 5-hour window, a weekly window, and weekly windows for single models, which are part of the general weekly one ([U2.1](SPECIFICATION.md#u21-an-agent-spends-what-its-windows-share)).

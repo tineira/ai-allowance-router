@@ -24,7 +24,7 @@ The **core** is what every build does: everything in this file. The **optional b
 
 The **cases** (U, and O in the chosen blocks) are the **reference behavior**: what a build does unless its user's way of working calls for something else. A build may adapt any case to fit that way of working, as long as every goal and every constraint still holds. The report marks the case **adapted** and says what changed and why. The goals, the constraints and their cases (C), and the mandatory decisions are not adapted.
 
-A build **meets the spec** when every goal is shown met, every constraint case passes, every mandatory decision was asked, and every other case of the core and of the chosen blocks passes, is adapted with a reason, or did not apply because its situation never came up. Leaving out a case the user has no use for is an adaptation, and an adapted case passes its adapted test. A case that fails or stays unclear means the build does not meet the spec yet; its report still counts.
+A build **meets the spec** when every goal is shown met, every constraint case passes, every mandatory decision that applies was asked, and every other case of the core and of the chosen blocks passes, is adapted with a reason, or did not apply because its situation never came up. Leaving out a case the user has no use for is an adaptation, and an adapted case passes its adapted test. A case that fails or stays unclear means the build does not meet the spec yet; its report still counts.
 
 ### How to read a case
 
@@ -165,7 +165,7 @@ An answer carries only what sets the model and the effort, never anything that c
 
 ## Mandatory decisions
 
-The building agent asks D1 and D2, sets up each chosen provider and confirms its first reading ([B5](#b5-the-reading-matches-the-provider)), then asks D3 to D5, and then the decisions of the blocks the user chose ([`OPTIONAL.md`](OPTIONAL.md)). D3 needs the windows and models the first readings show. The answers belong to the user: they are kept with the user, outside this repository, by decision id and with the spec version, so a rebuild reuses them and asks only what is new, or what no longer fits, such as a way to read that changed.
+The building agent asks D1 and D2, sets up each chosen provider and confirms its first reading and that reads leave no trace ([B5](#b5-the-reading-matches-the-provider), [B6](#b6-reading-the-real-provider-leaves-no-trace)), then asks D3 to D5, and then the decisions of the blocks the user chose ([`OPTIONAL.md`](OPTIONAL.md)). D3 needs the windows and models the first readings show. The answers belong to the user: they are kept with the user, outside this repository, by decision id and with the spec version, so a rebuild reuses them and asks only what is new, or what no longer fits, such as a way to read that changed.
 
 ### D1. Your agent workflow
 
@@ -295,7 +295,7 @@ Usage can be asked for in three ways: **known** (no provider is asked), **usual*
 | A refused the login, or the login is out of date and the provider's tool could not renew it | The 11:40 one, old | Routed on it | That the login needs fixing, what the user can do, and the reading's age |
 | There is no login for A, or A says the account has no plan | Dropped: unknown | Skipped | Why, and the age of the reading dropped |
 | A asked to wait | The 11:40 one, old | Routed on it | Until when A asked to wait, and the reading's age |
-| A good read that lists no window at all | Live, with no windows | Skipped: no window to spend | That the plan reports no windows |
+| A good read that lists no window at all | Live, with no windows | Skipped: no window to spend | That the plan reports no windows, as of that read |
 | No good read ever | Unknown | Skipped | Why the reads fail |
 
 - **Why:** a refused login leaves the plan intact, so its last reading is still the best guess. With no login or no plan, a kept reading would look usable again once its windows reset.

@@ -35,6 +35,20 @@ The usage panel: each provider's windows, how spent each one is, and the mark wh
 
 The same reading in dark theme, with a reset marked as available for one provider (O6), which then goes first, and the news lines for new models, a new window and a window gone (N8).
 
+The settings window (O2) below shows this build's own providers, agents and roles over the same sample reading, with the change history left empty and the settings in their default place.
+
+![The settings window, Companies tab](settings-companies.png)
+
+**Companies:** each provider's windows against their pace, how it is read and whether its sign-in was found, and its switches: route to it (O8), a reset available (O6), the reserve and releasing it (O5), and the short-window limit (N4.2).
+
+![The settings window, Agents tab](settings-agents.png)
+
+**Agents:** each model the provider lists, an agent for each effort switched on, its roles and the windows it spends (N3).
+
+![The settings window, Roles tab](settings-roles.png)
+
+**Roles:** which agents of each provider play each role, where a role escalates (O7), and a button that shows the order routing would pick now (O2.4).
+
 ## What I learned
 
 - **Providers change under you, often.** In three weeks: the xAI reading stopped when Cursor's command line moved its login into the system's credential store; Google stopped reporting a window; Z.ai answered "success" for a key that had no plan. That is why following each provider's changes ([N8](../../SPECIFICATION.md#n8-follow-each-providers-changes-use-time)) is core and not an extra.

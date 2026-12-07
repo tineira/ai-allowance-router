@@ -19,6 +19,16 @@
 - **Paid overage ([D7](../../OPTIONAL.md#d7-what-paid-overage-allows)):** in practice, a safety net only.
 - **Defaults you changed:** the short-window limit is set per provider, between 95% and 98%.
 
+## Goals
+
+| Goal | Met? | How it was shown |
+|---|---|---|
+| G1 | Yes | Each provider's reading compared by eye with the provider's own screen |
+| G2 | Yes | Its routing tests, and daily use routing agentic-os's work |
+| G3 | Yes | No reading sends a prompt; paid overage and releasing the reserve follow D6 |
+| G4 | Yes | The panel and the answers say why a provider cannot be read and how old its reading is |
+| G5 | Yes | agentic-os's coordinating agent asks it before every piece of work and reports limits to it |
+
 ## Cases
 
 Not filled in case by case: the spec was written from this build and checked against its code and its 486 tests on 2026-12-06, before the review that shaped version 1.0. What is known:

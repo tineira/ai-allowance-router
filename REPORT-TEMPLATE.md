@@ -25,11 +25,23 @@ A report never holds code, credentials, email addresses, account names or ids, o
 - **Other decisions (D3, D4, and D6, D7 in OPTIONAL.md):** <only those you want to share>
 - **Defaults you changed:** <which, and to what; or none>
 
+## Goals
+
+For each goal of the spec: met or not, and how it was shown.
+
+| Goal | Met? | How it was shown |
+|---|---|---|
+| G1 | | |
+| G2 | | |
+| G3 | | |
+| G4 | | |
+| G5 | | |
+
 ## Cases
 
-One row per case of the core and of the blocks you chose. **Result:** pass, fail, not applicable (the case's situation never came up, such as a B case), left out, or unclear; every result but pass has a note. **Checked by:** a test, by hand with the user, or not checked.
+One row per case of the core and of the blocks you chose. **Result:** pass, adapted (changed to fit how the user works, with the goals and constraints still holding), fail, not applicable (the case's situation never came up, such as a B case), left out, or unclear; every result but pass has a note saying why. **Checked by:** a test, by hand with the user, or not checked.
 
-**Totals:** <n> pass, <n> fail, <n> not applicable, <n> left out, <n> unclear.
+**Totals:** core <n> pass, <n> adapted, <n> fail, <n> not applicable, <n> left out, <n> unclear; chosen blocks, the same.
 
 | Case | Result | Checked by | Note |
 |---|---|---|---|

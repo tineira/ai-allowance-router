@@ -1,12 +1,12 @@
 # AI Allowance Router
 
-**An open spec, not open source.** This repository holds no code. Give it to your coding agent: it reads the spec, asks you what it needs, builds its own implementation in your language and on your machine, and checks it against the cases here. When a better model comes out, build it again.
+**An open spec, not open source.** This repository holds no code. Give it to your coding agent: it reads the spec, asks you what it needs, builds its own implementation in your language, on your machine and fitted to how your agents work, and checks it against the goals and cases here. When a better model comes out, build it again.
 
 ## What it is
 
 People who work with AI agents often pay for several AI subscriptions at once, each with its own allowance that runs out and resets on its own schedule. AI Allowance Router knows how much each one has left, and when an agent is about to start a piece of work, it says which subscription, model and effort should take it, so the work goes where there is room.
 
-You know it works when what it reports for each subscription matches what the provider itself shows; when no agent is sent to a subscription with no room while another that can do the work has room; and when it says why it cannot read a subscription, and how old its last good reading is.
+You know it works when it meets the spec's [goals](SPECIFICATION.md#goals): what it reports matches each provider, work goes where there is room, nothing spends beyond what you chose, trouble is visible, and it fits your workflow.
 
 ## Made to fit your own agent workflow
 
@@ -14,7 +14,7 @@ It was built to serve one person's agent workflow: agentic-os, the rules, roles 
 
 ## Why this repository exists
 
-It is an experiment: **does an open spec work?** Can people who never saw each other's code each build working software from the same written spec, with their own agents? Each builder shares the result, not the code, and the reports show where the spec held and where it did not.
+It is an experiment: **does an open spec work?** Can people who never saw each other's code each reach the same business goal from the same written spec, with their own agents, each build adapted to their own way of working? The builds are not meant to be identical. Each builder shares the result, not the code, and the reports show where the spec held, where it had to be adapted, and where it fell short.
 
 ## What is here
 

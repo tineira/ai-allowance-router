@@ -1,6 +1,8 @@
 # Optional blocks
 
-Part of [`SPECIFICATION.md`](SPECIFICATION.md), version 1.0, and binding for the blocks your user chose in [D5](SPECIFICATION.md#d5-optional-blocks). Read only the blocks that were chosen, with D6 and D7 when O4 or O7 is among them. A chosen block is optional to choose, not to finish: every case in it holds. A block adds behavior and changes no core case, except where it says **Changes the core**.
+Part of [`SPECIFICATION.md`](SPECIFICATION.md), version 1.0, and binding for the blocks your user chose in [D5](SPECIFICATION.md#d5-optional-blocks). Read only the blocks that were chosen, with D6 and D7 when O4 or O7 is among them. A block's cases are reference behavior, adaptable like the core's, while the goals and constraints hold. A block adds behavior and changes no core case, except where it says **Changes the core**.
+
+Defaults of the blocks, which the user may change like the core's: the change history keeps at least the last 50 changes ([O3.4](#o34-how-much-is-kept)); routing log entries are kept for 90 days ([O8.2](#o82-how-long-it-is-kept)).
 
 | Block | What it adds | Needs |
 |---|---|---|
@@ -16,11 +18,13 @@ Part of [`SPECIFICATION.md`](SPECIFICATION.md), version 1.0, and binding for the
 
 ## When several blocks change routing
 
-Every reason to skip, in the core and in the chosen blocks, applies first. Then the answer lists, in this order: the asked role's agents with room, in rank order, with the reserve set aside ([O4](#o4-reserve)); then agents with room from escalated roles ([O5](#o5-role-escalation)); then agents that run on paid overage ([O7](#o7-paid-overage)). It stops at the number asked.
+Every reason to skip, in the core and in the chosen blocks, applies first, except a window at 100% of a provider whose paid overage is on when D7 is "new work too". Then the answer lists, in this order: the asked role's agents with room, in rank order, with the reserve set aside ([O4](#o4-reserve)); then agents with room from escalated roles ([O5](#o5-role-escalation)); then agents that run on paid overage ([O7](#o7-paid-overage)). It stops at the number asked.
 
 ## Spending beyond the plan
 
 Releasing a reserve (O4) and paid overage (O7) let work spend more than the plan allows. Each can be turned on only by whom the user chose in D6.
+
+How the build tells a person from an agent is settled with the user at D6 and recorded with the answer: for example, a confirmation that only the user can give. A caller that cannot show it is a person is treated as an agent.
 
 ### D6. Who may spend beyond the plan
 
@@ -91,6 +95,8 @@ Releasing a reserve (O4) and paid overage (O7) let work spend more than the plan
 - **then** they see the order routing would give now with those changes, each agent's score and the window that limits it, or why it is skipped. Nothing is saved, and nothing is added to a routing log ([O8](#o8-routing-log)).
 
 ## O3. Change history
+
+**Changes the core:** a change that does not say who makes it and why is refused ([O3.1](#o31-who-why-and-what)).
 
 #### O3.1 Who, why and what
 
@@ -163,7 +169,7 @@ Releasing a reserve (O4) and paid overage (O7) let work spend more than the plan
 
 - **Given** "coding-light" escalates to "coding-medium", and a caller asks for two agents for "coding-light", which has only one agent with room,
 - **when** routing answers,
-- **then** the "coding-light" agent comes first, the best "coding-medium" agent follows and says it came from "coding-medium", and the answer lists the roles it asked. The asked role's agents come first even when an escalated agent has a higher score, and a role that already has enough agents with room never escalates. Exclusions and "from different providers" apply across the whole answer.
+- **then** the "coding-light" agent comes first, the best "coding-medium" agent follows and says it came from "coding-medium", and the answer lists the roles it asked. The asked role's agents come first even when an escalated agent has a higher score, and a role that already has enough agents with room never escalates. When the next role also falls short, routing goes on down the chain until the answer is full or the chain ends. Exclusions and "from different providers" apply across the whole answer.
 
 #### O5.2 No loops
 

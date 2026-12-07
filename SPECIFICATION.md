@@ -8,14 +8,21 @@ This file is binding. It holds the core; the optional blocks are in [`OPTIONAL.m
 
 ## How this spec works
 
-Everything here is one of four things:
+The point of this spec is that every build reaches the same **business goal**, each adapted to how its user's own agents and AI tools work. Builds are not meant to be identical.
 
+Everything here is one of five things:
+
+- **Goal:** what every build must achieve ([Goals](#goals)). How it gets there is the builder's.
 - **Constraint:** fixed for everyone. No answer of the user and no choice of the builder changes it.
 - **Mandatory decision:** the user decides, but the building agent must ask. The spec gives the question, the options, what each implies and a recommendation.
 - **Default:** a number the spec sets and the user may change, such as how long a reading stays live. All of them are in [Defaults](#defaults). The cases use the defaults unless they say otherwise.
 - **Free:** whatever the spec does not settle is the builder's choice: the language, how things are stored, how the router is asked, how an interface looks.
 
-The **core** is what every build does: everything in this file. The **optional blocks**, in [`OPTIONAL.md`](OPTIONAL.md), are chosen by the user ([D5](#d5-optional-blocks)); a chosen block's cases hold like the core's.
+The **core** is what every build does: everything in this file. The **optional blocks**, in [`OPTIONAL.md`](OPTIONAL.md), are chosen by the user ([D5](#d5-optional-blocks)).
+
+The **cases** (U, and O in the chosen blocks) are the **reference behavior**: what a build does unless its user's way of working calls for something else. A build may adapt any case to fit that way of working, as long as every goal and every constraint still holds. The report marks the case **adapted** and says what changed and why. The goals, the constraints and their cases (C), and the mandatory decisions are not adapted.
+
+A build **meets the spec** when every goal is met and every constraint holds, and every case of the core and of the chosen blocks passes, is adapted with a reason, or did not apply.
 
 ### How to read a case
 
@@ -23,7 +30,7 @@ Each case has three parts:
 
 - **Given:** the state of the world, with concrete numbers, times and states.
 - **When:** what happens.
-- **Then:** the expected result. An implementation passes or fails it, with no interpretation.
+- **Then:** the expected result of the reference behavior. A build that keeps the case passes or fails it, with no interpretation.
 
 When the reason is not obvious, a **Why** line says it, so a builder can keep the intent where the details differ. An **And** line adds a second check to the same case.
 
@@ -31,8 +38,9 @@ The ids say what kind of case it is:
 
 - **C:** a constraint and its cases. Write an executable test for each one.
 - **D** and **B:** a mandatory decision, and the build-time cases under it. The building agent and the user check B cases together, while building, and record the result in the report. They are not automated tests.
-- **U:** a use-time case of the core. Write an executable test for each one.
-- **O:** an optional block's use-time case, in `OPTIONAL.md`. Write an executable test for each one of the blocks the user chose.
+- **G:** a goal. Show how the build meets it.
+- **U:** a use-time case of the core. Write an executable test for each one, kept or adapted.
+- **O:** an optional block's use-time case, in `OPTIONAL.md`. Write an executable test for each one of the blocks the user chose, kept or adapted.
 
 Use-time tests run against made-up providers and a clock the test sets, so each case's numbers and times can be reproduced. A case about what a person sees may be checked by hand with the user. Times in the cases are the user's local time.
 
@@ -41,6 +49,16 @@ Use-time tests run against made-up providers and a clock the test sets, so each 
 - **The router does not count work it has handed out.** Two requests at the same moment may get the same answer; the next reading corrects it.
 - **Builds do not need to talk to each other** or share any format.
 - **The size of a piece of work is not weighed.** The role carries it.
+
+## Goals
+
+Every build meets these, however it is adapted. Each says how a builder shows it.
+
+- **G1. What it reports matches the provider.** For each provider, what the build reports agrees with what the provider itself shows. *Shown by:* [B6](#b6-the-reading-matches-the-provider), with the user, for every provider.
+- **G2. Work goes where there is room.** No work is sent to a subscription with no room while another that can do the work has room. *Shown by:* a test where one subscription is spent and another has room; and [U3](#u3-decide-who-gets-the-work), kept or adapted.
+- **G3. Nothing spends beyond what the user chose.** Reading usage spends nothing the user did not accept, and no work goes past a plan's allowance unless the user allowed it. *Shown by:* [C4](#c4-reading-the-usage-leaves-the-users-things-alone), [B5](#b5-a-way-to-read-that-spends-allowance), and D6 when a block that spends beyond the plan is chosen.
+- **G4. Trouble is visible.** When a provider cannot be read, the build says why and how old its last good reading is. *Shown by:* [U1.7](#u17-when-a-read-fails), kept or adapted.
+- **G5. It fits the user's workflow.** The callers the user named in [D1](#d1-your-agent-workflow) can ask it who should do the work, get an answer they can use, and report a limit they hit. *Shown by:* [B1](#b1-the-build-fits-the-workflow-the-user-already-has), with the user.
 
 ## Words
 
@@ -53,7 +71,7 @@ Use-time tests run against made-up providers and a clock the test sets, so each 
 - **Read:** one attempt to learn a provider's windows, or its model list. A **good read** returns a usage report, or a model list.
 - **Reading:** what is known of a provider's windows, and when it was learned. It is **live** for the live period after a good read ([Defaults](#defaults)), then **old**, with its age. It is **unknown** when there is none.
 - **Tool:** the program an agent runs in, which the user's workflow starts.
-- **Agent:** a provider's model at an effort level, run in a given tool. It plays one or more roles and spends one or more windows.
+- **Agent:** a provider's model at an effort level, run in a given tool. It plays any number of roles and spends one or more windows.
 - **Role:** a kind of work, such as "coding, medium effort" or "security review". The user names the roles.
 - **Model list:** the models a provider offers, and the efforts of each when the provider says so.
 - **Settings:** what the user chose: providers, agents, roles, how each tool takes the model and the effort, the limits and defaults the user changed, and what the chosen blocks add.
@@ -80,8 +98,6 @@ The user may change any of these. The cases use them as written here.
 | After a provider asks to wait on its model list without saying how long, wait | 6 hours | [U6.1](#u61-model-lists-are-not-read-on-every-request) |
 | A model list is not trusted when it is | empty, or under half of a last good list of 4 or more | [U6.3](#u63-a-model-list-that-looks-wrong) |
 | A window is gone after missing from every good read for | 24 hours and at least 3 good reads | [U6.4](#u64-a-window-that-is-gone) |
-| Change history keeps at least | the last 50 changes | [O3.4](OPTIONAL.md#o34-how-much-is-kept) |
-| Routing log entries are kept for | 90 days | [O8.2](OPTIONAL.md#o82-how-long-it-is-kept) |
 
 ## Constraints
 
@@ -99,7 +115,7 @@ A password, key, token or session that the software or the building agent reads,
 
 ### C2. A change never silently overwrites another
 
-A change to the settings touches only what it changes and is applied to the settings as they are when it is saved. A change worked out on a copy of the settings that has changed since, such as an editor opened before someone else saved, is refused, says why, and can be made again on top.
+A change that names only what it changes is applied to the settings as they are when it is saved, so two such changes to different things both hold. A whole copy of the settings saved after they changed since it was taken, such as from an editor opened before someone else saved, is refused, says why, and can be made again on top.
 
 #### C2.1 Two changes at the same moment
 
@@ -109,10 +125,9 @@ A change to the settings touches only what it changes and is applied to the sett
 
 #### C2.2 Someone else saved first
 
-- **Given** a person took a copy of the settings at 10:00 and changed A's short-window limit in it, and at 10:05 a caller changed that same limit,
+- **Given** a person took a whole copy of the settings at 10:00 and changed A's short-window limit in it, and at 10:05 a caller changed a setting,
 - **when** the person saves the copy at 10:10,
-- **then** the save is refused because the limit changed since the copy was taken, and the person can take the new settings and make the change again.
-- **And** had the caller changed a different setting, the person's save would hold, with both changes kept.
+- **then** the save is refused because the settings changed since the copy was taken, and the person can take the new settings and make the change again.
 
 ### C3. One provider never stops another
 
@@ -191,7 +206,7 @@ The building agent asks D1 and D2, sets up each chosen provider and confirms its
 
 ### D3. Roles and agents
 
-- **Questions:** which roles do you use? For each, which agents play it: the provider, the model, the effort and the tool? Which windows does each agent spend, and which windows are part of others? How does each tool take the model and the effort? For a window whose length the provider does not give, how long is it?
+- **Questions:** which roles do you use? For each, which agents play it: the provider, the model, the effort and the tool? Which windows does each agent spend, and which windows are part of others? How does each tool take the model and the effort? For a window whose length the provider does not give, how long is it, or may it be taken from the window's name?
 - **Recommendation:** start from the roles the workflow already has (D1); with none, from a few roles by effort (light, medium, heavy) and one for review. The user can change all of it later ([U2.6](#u26-settings-change-without-a-screen)).
 
 ### D4. Agents that spend only short windows
@@ -233,7 +248,7 @@ Usage can be asked for in three ways: **known** (no provider is asked), **usual*
 
 #### U1.3 A recent reading is reused
 
-- **Given** A was read 30 seconds ago,
+- **Given** A was read 10 minutes ago,
 - **when** anyone asks for A's usage the usual way,
 - **then** A is not asked again, and the reading is returned as live.
 - **Why:** asking a provider on every request wastes its rate limits.
@@ -280,7 +295,7 @@ Usage can be asked for in three ways: **known** (no provider is asked), **usual*
 
 - **Given** A reports a window without a reset time, and another without its length,
 - **when** A is read,
-- **then** both are kept: the first with its reset unknown, the second with its length unknown. When A does not give a length, the user may set it ([D3](#d3-roles-and-agents)); when A gives it, A's wins.
+- **then** both are kept: the first with its reset unknown, the second with its length unknown. When A does not give a length, the user may set it ([D3](#d3-roles-and-agents)), or accept there that it is taken from the window's name, such as "5h" or "weekly"; when A gives it, A's wins.
 
 #### U1.9 Usage entered by hand
 
@@ -349,7 +364,7 @@ A request may name a role, things to leave out (a provider, a model, a tool), ho
 - **A long window's score** is what is left of its usable share over the share of the window still to run: `(usable − spent) / (usable × time left ÷ window length)`. Usable is 100% in the core ([O4](OPTIONAL.md#o4-reserve) changes it). A window whose reset is unknown has its whole length still to run. A score of 1 is exactly on pace; above 1, the allowance is ahead of its pace and likely to go unused.
 - **An agent's score** is the lowest score among the long windows it spends, the windows they are part of included. That window is the one that limits it. Short windows are never scored: they only skip an agent at their limit ([U3.2](#u32-a-short-window-nearly-full-takes-no-new-work)).
 - **Agents with room are listed from the highest score down.** An agent with no long window ranks as [D4](#d4-agents-that-spend-only-short-windows) says. Equal scores keep the order of the agents in the settings.
-- **At or after a window's reset** it counts as 0% spent with its whole length to run ([U3.4](#u34-a-reset-that-has-passed)), so its time left is never 0.
+- **At or after a window's reset** it starts a new cycle: 0% spent, with its next reset one window length after the one that passed ([U3.4](#u34-a-reset-that-has-passed)). So its time left is never 0.
 - **Changes from optional blocks:** a reserve changes usable ([O4](OPTIONAL.md#o4-reserve)), escalation fills a shortfall from another role ([O5](OPTIONAL.md#o5-role-escalation)), and paid overage may add agents after all others ([O7](OPTIONAL.md#o7-paid-overage)). [`OPTIONAL.md`](OPTIONAL.md) says how they combine.
 
 #### U3.1 The allowance most likely to go unused comes first
@@ -376,7 +391,7 @@ A request may name a role, things to leave out (a provider, a model, a tool), ho
 
 - **Given** A's last reading says its 5-hour window is 100% spent and resets at 15:00, and it is now 15:10 with no newer reading,
 - **when** routing considers A's agents,
-- **then** that window counts as 0% spent, with its whole length to run until the next reading says otherwise.
+- **then** that window counts as 0% spent, in a new cycle that resets at 15:00 plus the window's length, until a reading says otherwise.
 
 #### U3.5 What routing cannot judge is skipped
 

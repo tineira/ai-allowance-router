@@ -21,7 +21,8 @@ It is an experiment: **does an open spec work?** Can people who never saw each o
 | File | What it holds |
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | The steps for a coding agent that builds from this repository. Start here |
-| [`SPECIFICATION.md`](SPECIFICATION.md) | What must hold: constraints, the decisions to ask the user, and the cases. Binding |
+| [`SPECIFICATION.md`](SPECIFICATION.md) | The core: constraints, the decisions to ask the user, and the cases. Binding |
+| [`OPTIONAL.md`](OPTIONAL.md) | The optional blocks a user may choose. Binding for the blocks chosen |
 | [`PATTERNS.md`](PATTERNS.md) | What builders have learned, dated. Guidance, not binding |
 | [`REPORT-TEMPLATE.md`](REPORT-TEMPLATE.md) | The report a builder fills in. Read it before building |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version of the spec |

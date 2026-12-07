@@ -10,6 +10,7 @@ A report never holds code, credentials, email addresses, account names or ids, o
 
 - **Builder:** <your name or handle>
 - **Spec version:** <the version at the top of SPECIFICATION.md, for example 1.0>
+- **Repository copy:** <the commit you built from, or the date you copied it; PATTERNS.md can change within a version>
 - **Built with:** <the coding agent and model that did the work>
 - **Runs on:** <operating system, language, kind of app>
 - **Your repository (optional):** <link, or "not shared">
@@ -21,11 +22,14 @@ A report never holds code, credentials, email addresses, account names or ids, o
 - **Your agent workflow (D1):** <how your agents start work and ask the router, in a line or two>
 - **Providers (D2):** <which ones, and the kind of way each is read>
 - **Optional blocks (D5):** <which ones>
-- **Other decisions (D3, D4, D6, D7):** <only those you want to share>
+- **Other decisions (D3, D4, and D6, D7 in OPTIONAL.md):** <only those you want to share>
+- **Defaults you changed:** <which, and to what; or none>
 
 ## Cases
 
-One row per case of the core and of the blocks you chose. **Result:** pass, fail, left out, or unclear. **Checked by:** a test, by hand with the user, or not checked.
+One row per case of the core and of the blocks you chose. **Result:** pass, fail, not applicable (the case's situation never came up, such as a B case), left out, or unclear; every result but pass has a note. **Checked by:** a test, by hand with the user, or not checked.
+
+**Totals:** <n> pass, <n> fail, <n> not applicable, <n> left out, <n> unclear.
 
 | Case | Result | Checked by | Note |
 |---|---|---|---|

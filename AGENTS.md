@@ -4,12 +4,13 @@ For a coding agent working with this repository. It holds no code: it is a spec 
 
 ## If you are building an implementation
 
-1. **Read** [`README.md`](README.md), [`SPECIFICATION.md`](SPECIFICATION.md), [`PATTERNS.md`](PATTERNS.md) and [`REPORT-TEMPLATE.md`](REPORT-TEMPLATE.md). **Do not read anything under [`builds/`](builds/)** until your report is written: this repository tests whether the spec alone is enough, so every build comes from the spec, not from another build.
-2. **Ask your user the mandatory decisions,** in the spec's order, starting with D1. Keep the answers with your user, outside this repository, by decision id and with the spec version, and tell them where.
-3. **Set up each chosen provider** as D2 says, and confirm the first reading with your user (B6). Patterns are a starting point: confirm a pattern still holds before you rely on it.
-4. **Write an executable test for every case of the core** (C and U) **and of each block your user chose** (O), then build until they pass. Test with the defaults; when your user changed one, test with theirs too. Check the build-time cases (B) with your user as you go, and record them by hand.
-5. **When a case is unclear or cannot be met,** do not skip it silently: follow its Why, record what you chose, and put it in the report.
-6. **The build is done** when every case is passed, failed with a reason, or left out with a reason. Then fill in the report ([`REPORT-TEMPLATE.md`](REPORT-TEMPLATE.md)) with your user, and only then read `builds/` if you want to.
+1. **Read** [`README.md`](README.md), [`SPECIFICATION.md`](SPECIFICATION.md), [`PATTERNS.md`](PATTERNS.md) and [`REPORT-TEMPLATE.md`](REPORT-TEMPLATE.md), and later the blocks of [`OPTIONAL.md`](OPTIONAL.md) your user chooses. **Do not read anything under [`builds/`](builds/)** until your report is written: this repository tests whether the spec alone is enough, so every build comes from the spec, not from another build.
+2. **Ask D1 and D2.** Keep every answer with your user, outside this repository, by decision id and with the spec version, and tell them where.
+3. **Set up each chosen provider** as D2 says, and confirm its first reading with your user (B6); a quick read you throw away later is fine for this. Patterns are a starting point: confirm a pattern still holds before you rely on it.
+4. **Ask D3 to D5,** now that the windows and models are known, and then the decisions of the blocks your user chose.
+5. **Write an executable test for every case of the core** (C and U) **and of each block your user chose** (O), against made-up providers and a clock the test sets, then build until they pass. Test with the defaults; when your user changed one, test with theirs too. Check the build-time cases (B) with your user as you go, and record them by hand.
+6. **When a case is unclear or cannot be met,** do not skip it silently: follow its Why, record what you chose, and put it in the report.
+7. **The build is done** when every case has a result: pass, fail, not applicable, left out, or unclear, each but pass with a reason. Then fill in the report ([`REPORT-TEMPLATE.md`](REPORT-TEMPLATE.md)) with your user, and only then read `builds/` if you want to.
 
 Your code does not go in this repository. Build in your user's own place.
 
@@ -19,6 +20,6 @@ One folder, `builds/<name>/`, with `README.md` made from [`REPORT-TEMPLATE.md`](
 
 ## If you are changing the spec or the patterns
 
-- `SPECIFICATION.md` names no language, package, library, command or file format, and every case has a Given, a when and a then that an implementation passes or fails.
+- `SPECIFICATION.md` and `OPTIONAL.md` name no language, package, library, command or file format, and every case has a Given, a when and a then that an implementation passes or fails.
 - A change to the spec raises its version and adds a [`CHANGELOG.md`](CHANGELOG.md) entry. Ids never change; a removed id is never reused.
 - A pattern names providers and tools freely, describes the way in words, and says when it was last verified.

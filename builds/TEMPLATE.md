@@ -11,6 +11,7 @@
 
 - **Providers ([D1](../../SPECIFICATION.md#d1-providers)):** <which ones, and the kind of way each is read>
 - **Optional blocks ([D2](../../SPECIFICATION.md#d2-optional-blocks)):** <which ones>
+- **Your agent workflow ([D6](../../SPECIFICATION.md#d6-your-agent-workflow)):** <how your agents start work and ask the router, in a line or two>
 - **Other decisions (D3 to D5):** <only those you want to share>
 
 ## How it went against the cases

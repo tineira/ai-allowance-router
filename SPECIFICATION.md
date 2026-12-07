@@ -54,7 +54,7 @@ These hold in every case, at both moments, in the core and in every optional blo
 
 ## Mandatory decisions
 
-The building agent asks each of these at build time. The answers belong to the user, not to this spec: they are kept where the user keeps their own things, and a rebuild reuses them and asks only what is new ([B6](#b6-a-rebuild-reuses-the-answers)).
+The building agent asks each of these at build time, starting with [D6](#d6-your-agent-workflow), since the others build on it. The answers belong to the user, not to this spec: they are kept where the user keeps their own things, and a rebuild reuses them and asks only what is new ([B6](#b6-a-rebuild-reuses-the-answers)).
 
 ### D1. Providers
 
@@ -79,7 +79,7 @@ The building agent asks each of these at build time. The answers belong to the u
 ### D4. Roles and agents
 
 - **Question:** what kinds of work do you hand to agents, and which models at which effort should play each one?
-- **Recommendation:** start from a few roles by effort (light, medium, heavy) and one for review; the user can change them at any time later.
+- **Recommendation:** start from the roles the user's workflow already has ([D6](#d6-your-agent-workflow)); with none, from a few roles by effort (light, medium, heavy) and one for review. The user can change them at any time later.
 
 ### D5. What paid overage allows
 
@@ -87,6 +87,13 @@ The building agent asks each of these at build time. The answers belong to the u
 - **Question:** when paid overage is on for a provider and one of its windows is at 100%, may new work still go there?
 - **Options:** *a safety net only*: routing plans as if the allowance ended at 100%, and overage only keeps work already running from being cut off. *New work too*: that provider's agents still get new work past 100%, after every agent that has room left in its allowance.
 - **Recommendation:** a safety net only. New work past 100% is paid for, and an agent would choose it without the user seeing the bill.
+
+### D6. Your agent workflow
+
+- **Asked first.** The router is meant to fit into the way the user already works with agents, not to replace it.
+- **Questions:** How do your agents start work today, and who picks their model? Who will ask the router: an orchestrating agent, a script, or you? Which roles or kinds of work do you already name? Where do your agents report when they hit a limit?
+- **Then:** the agent builds the answer ([N5](#n5-answer-the-agent-use-time)) and the reports ([N6](#n6-an-agent-hit-the-limit-use-time)) where and how that workflow expects them ([B8](#b8-the-build-fits-the-workflow-the-user-already-has)).
+- **Recommendation:** change the build until it fits the workflow completely; the spec says what must hold, not how it plugs in.
 
 ## Core
 
@@ -135,6 +142,12 @@ The building agent asks each of these at build time. The answers belong to the u
 - **when** it presents that way,
 - **then** it says what one reading costs and how often the software would read A, and asks whether the user accepts that cost, prefers to enter A's usage by hand, or leaves A out. It uses that way only if the user accepts.
 - **And** once accepted, A is read no more often than the user agreed, and A's reading says that reading it has a cost.
+
+#### B8. The build fits the workflow the user already has
+
+- **Given** the user answered [D6](#d6-your-agent-workflow): an orchestrating agent starts every piece of work for roles named "light", "heavy" and "review", and passes each agent its model through a launch line it builds itself,
+- **when** the agent builds the router,
+- **then** "light", "heavy" and "review" become the roles of [D4](#d4-roles-and-agents), the orchestrating agent can ask the router for a role and get what to put in its own launch line ([N5](#n5-answer-the-agent-use-time)), and an agent that hits a limit can report it from where that workflow already reports trouble ([N6](#n6-an-agent-hit-the-limit-use-time)).
 
 ### N2. Read the usage (use time)
 

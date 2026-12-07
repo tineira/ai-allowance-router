@@ -3,6 +3,7 @@
 - **Builder:** [Tomas Neira](https://github.com/tineira)
 - **Built from:** none. It was built first, from 2026-11-16 to 2026-12-06, and the spec was written from it on 2026-12-06.
 - **Built with:** Claude Code and other coding agents, working from written issues, with the builder deciding along the way.
+- **Made for:** agentic-os, the rules, roles and routing the builder's agents follow (private). It decides which agent takes each piece of work in that workflow.
 - **Runs on:** Windows. A command that agents call before they start work, and a tray app with a usage panel and a settings window.
 - **Your repository (optional):** not shared.
 - **Independent build?** **No.** This is the build the spec came from, so it cannot tell whether the spec alone is enough. Weigh it as the reference the spec was checked against, not as a result of the experiment.
@@ -13,6 +14,7 @@
 - **Optional blocks ([D2](../../SPECIFICATION.md#d2-optional-blocks)):** O1 to O10. Not O11: adding a provider means changing the code.
 - **Who may spend beyond the plan ([D3](../../SPECIFICATION.md#d3-who-may-spend-beyond-the-plan)):** only a person turns on paid overage or marks a reset; a person or an agent may release the reserve.
 - **Paid overage ([D5](../../SPECIFICATION.md#d5-what-paid-overage-allows)):** in practice, a safety net only.
+- **Agent workflow ([D6](../../SPECIFICATION.md#d6-your-agent-workflow)):** in agentic-os, the coordinating agent asks the router for a role before each piece of work and launches the agent it names, with the model and effort it gives; the roles are agentic-os's own.
 
 ## How it went against the cases
 

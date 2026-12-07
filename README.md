@@ -19,6 +19,10 @@ People who work with AI agents often pay for several AI subscriptions at once, e
 
 Anyone who runs AI agents on more than one AI subscription and would rather not find out a subscription is spent halfway through a task.
 
+## Made to fit your own agent workflow
+
+AI Allowance Router was built to serve one person's agent workflow: agentic-os, the rules, roles and routing its builder's agents follow. It is not a product to adopt as it is. Your agent builds it to fit how your agents already work: what starts them, who picks their model, which roles you use, where they report trouble. Change it until it fits your workflow completely; the spec asks about it first ([D6](SPECIFICATION.md#d6-your-agent-workflow)).
+
 ## How you know it works
 
 - What it reports for each subscription matches what that provider itself shows.

@@ -1,6 +1,6 @@
 # Report template
 
-Copy this file into `builds/<name>/README.md`, fill it in with your user, and open a pull request with only that folder. Read it before you build, so you know what to note down while you do. A build that stopped halfway is worth a report too: say where it stopped.
+Copy this file into `builds/<name>/README.md`, fill it in with your user, and open a pull request with that folder and your row in `builds/README.md`. Read it before you build, so you know what to note down while you do. A build that stopped halfway is worth a report too: say where it stopped.
 
 A report never holds code, credentials, email addresses, account names or ids, or real allowance figures that could identify an account. Use made-up or blurred figures in screenshots.
 
@@ -22,20 +22,28 @@ A report never holds code, credentials, email addresses, account names or ids, o
 - **Your agent workflow (D1):** <how your agents start work and ask the router, in a line or two>
 - **Providers (D2):** <which ones, and the kind of way each is read>
 - **Optional blocks (D5):** <which ones>
-- **Other decisions (D3, D4, and D6, D7 in OPTIONAL.md):** <only those you want to share>
+- **Other decisions (D3, D4, and D6 in OPTIONAL.md):** <only those you want to share>
 - **Defaults you changed:** <which, and to what; or none>
 
 ## Goals
 
-For each goal of the spec: met or not, and how it was shown.
+For each goal of the spec: met, not met, or not shown, how it was shown, and whether your user confirmed it.
 
-| Goal | Met? | How it was shown |
-|---|---|---|
-| G1 | | |
-| G2 | | |
-| G3 | | |
-| G4 | | |
-| G5 | | |
+| Goal | Met? | How it was shown | Confirmed by the user? |
+|---|---|---|---|
+| G1 | | | |
+| G2 | | | |
+| G3 | | | |
+| G4 | | | |
+| G5 | | | |
+
+## What I adapted
+
+Every case marked adapted, in one place.
+
+| Case | What changed | Why | How the goals still hold |
+|---|---|---|---|
+| | | | |
 
 ## Cases
 
@@ -47,6 +55,11 @@ One row per case of the core and of the blocks you chose. **Result:** pass, adap
 |---|---|---|---|
 | C1.1 | | | |
 | … | | | |
+
+## Effort and use
+
+- **Building it took:** <time, sessions, how many questions to the user>
+- **In use?** <yes, since when | no, why not>
 
 ## Where the agent had to guess
 

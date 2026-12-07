@@ -1,6 +1,6 @@
 # Optional blocks
 
-Part of [`SPECIFICATION.md`](SPECIFICATION.md), version 1.0, and binding for the blocks your user chose in [D5](SPECIFICATION.md#d5-optional-blocks). Read only the blocks that were chosen, with D6 and D7 when O4 or O7 is among them. A block's cases are reference behavior, adaptable like the core's, while the goals and constraints hold. A block adds behavior and changes no core case, except where it says **Changes the core**.
+Part of [`SPECIFICATION.md`](SPECIFICATION.md), version 1.0, and binding for the blocks your user chose in [D5](SPECIFICATION.md#d5-optional-blocks). Read only the blocks that were chosen, with D6 when O4 or O7 is among them. A block's cases are reference behavior, adaptable like the core's, while the goals and constraints hold. A block adds behavior and changes no core case, except where it says **Changes the core**.
 
 Defaults of the blocks, which the user may change like the core's: the change history keeps at least the last 50 changes ([O3.4](#o34-how-much-is-kept)); routing log entries are kept for 90 days ([O8.2](#o82-how-long-it-is-kept)).
 
@@ -18,11 +18,11 @@ Defaults of the blocks, which the user may change like the core's: the change hi
 
 ## When several blocks change routing
 
-Every reason to skip, in the core and in the chosen blocks, applies first, except a window at 100% of a provider whose paid overage is on when D7 is "new work too". Then the answer lists, in this order: the asked role's agents with room, in rank order, with the reserve set aside ([O4](#o4-reserve)); then agents with room from escalated roles ([O5](#o5-role-escalation)); then agents that run on paid overage ([O7](#o7-paid-overage)). It stops at the number asked.
+Every reason to skip, in the core and in the chosen blocks, applies first. Then the answer lists, in this order: the asked role's agents with room, in rank order, with the reserve set aside ([O4](#o4-reserve)); then agents with room from escalated roles ([O5](#o5-role-escalation)); and only if that still falls short of the number asked, agents that run on paid overage ([O7](#o7-paid-overage)), as a last resort. It stops at the number asked.
 
 ## Spending beyond the plan
 
-Releasing a reserve (O4) and paid overage (O7) let work spend more than the plan allows. Each can be turned on only by whom the user chose in D6.
+Releasing a reserve (O4) spends what the user held back; paid overage (O7) pays past a plan's allowance. Each can be turned on only by whom the user chose in D6.
 
 How the build tells a person from an agent is settled with the user at D6 and recorded with the answer: for example, a confirmation that only the user can give. A caller that cannot show it is a person is treated as an agent.
 
@@ -32,13 +32,6 @@ How the build tells a person from an agent is settled with the user at D6 and re
 - **Question:** who may turn it on: only you, or also an agent? Each gets its own answer.
 - **Options:** *only a person*: an agent that tries is refused and told why. *A person or an agent*: either may, and the change records which.
 - **Recommendation:** only a person for paid overage, which costs money. For releasing the reserve, either is reasonable: it only spends what the user set aside, until the next reset.
-
-### D7. What paid overage allows
-
-- **Asked only when** O7 is chosen.
-- **Question:** when paid overage is on for a provider and one of its windows is at 100%, may new work still go there?
-- **Options:** *a safety net only*: routing plans as if the allowance ended at 100%, and overage only means work already running is not cut off by the provider. *New work too*: that provider's agents may get new work past 100%, after every agent with room.
-- **Recommendation:** a safety net only. New work past 100% is paid for, and an agent would choose it without the user seeing the bill.
 
 ## O1. Human view
 
@@ -61,34 +54,21 @@ How the build tells a person from an agent is settled with the user at D6 and re
 - **when** a person looks,
 - **then** A shows its age, and B shows why it cannot be read ([U1.7](SPECIFICATION.md#u17-when-a-read-fails)).
 
-#### O1.4 The view changes no settings
-
-- **Given** a person is looking at the view,
-- **when** they act on it,
-- **then** no setting changes from the view, except releasing or holding a reserve ([O4](#o4-reserve)) when that block is chosen and D6 allows.
-
 ## O2. Settings editor for humans
 
-#### O2.1 A mistake is refused, naming it
-
-- **Given** a person makes one of the mistakes [U2.5](SPECIFICATION.md#u25-settings-with-a-mistake) lists,
-- **when** they save,
-- **then** nothing is saved, and the refusal names the setting that is wrong and why.
-
-#### O2.2 A key is set, never shown again
+#### O2.1 A key is set, never shown again
 
 - **Given** provider A is read with a key,
 - **when** a person sets A's key in the editor,
-- **then** from then on the editor shows only whether the key is set and where it is kept, never its value. Removing it asks for a confirmation first.
-- **And** when the key could come from more than one place, the editor says which is in use; a blank key counts as not set; and when the place a key is kept cannot be read, the key shows as unknown, not as not set.
+- **then** from then on the editor shows whether the key is set, never its value; when where it is kept cannot be read, it shows unknown, not "not set".
 
-#### O2.3 Sign-in status per provider
+#### O2.2 Sign-in status per provider
 
 - **Given** A's login is missing on this computer,
 - **when** a person opens the editor,
 - **then** A shows a warning that says what is missing and how to fix it.
 
-#### O2.4 See the order before saving
+#### O2.3 See the order before saving
 
 - **Given** a person changed which agents play "coding-medium", without saving,
 - **when** they ask to see the order for "coding-medium",
@@ -207,9 +187,9 @@ How the build tells a person from an agent is settled with the user at D6 and re
 
 ## O7. Paid overage
 
-Paid overage means A's plan bills usage past its allowance, the provider has that billing on, and the user lets routing rely on it. What it allows is D7.
+Paid overage means A's plan bills usage past its allowance, the provider has that billing on, and the user lets routing rely on it.
 
-**Changes the core**, only when D7 is "new work too": a provider's agents with a spent window may be listed after every agent with room.
+**Changes the core:** when no agent with room fills the request, agents of a provider with paid overage on may be listed last, as a paid last resort, even with a window at 100% or at its short-window limit.
 
 #### O7.1 Turning it on
 
@@ -217,18 +197,19 @@ Paid overage means A's plan bills usage past its allowance, the provider has tha
 - **when** it turns paid overage on for A,
 - **then** the same caller confirms it, with a confirmation that names A, before it takes effect, and the change records who turned it on and confirmed it. A caller D6 does not allow is refused, with the reason.
 
-#### O7.2 Past 100%, as a safety net only
+#### O7.2 Only when nobody else has room
 
-- **Given** D7 is "a safety net only", paid overage is on for A, and A's weekly window is 100% spent,
+- **Given** paid overage is on for A, A's weekly window is 100% spent, and B's agent has room,
+- **when** a caller asks for one agent that both can play,
+- **then** the answer is B's agent; A's is skipped as spent, as without overage.
+- **And** when the caller asks for two, B's agent comes first and A's second, marked as running on paid overage.
+- **Why:** paid work goes only where the allowance the user already paid for has run out ([G2](SPECIFICATION.md#goals)).
+
+#### O7.3 What overage does not lift
+
+- **Given** paid overage is on for A, and A reports that the account is out of credits,
 - **when** routing considers A's agents,
-- **then** they are skipped, and the reason names the weekly window, as without overage.
-
-#### O7.3 Past 100%, new work too
-
-- **Given** D7 is "new work too", paid overage is on for A, A's weekly window is 100% spent, and B's agent has room,
-- **when** a caller asks for two agents that both can play,
-- **then** B's agent comes first and A's second; A's agent is not skipped as spent, and the answer says it runs on paid overage.
-- **And** overage lifts only the skip for a window at 100%. A short window at its limit below 100%, an account out of credits, and every other reason to skip still hold.
+- **then** they are skipped, as are agents skipped for any other reason than a spent or full window.
 
 ## O8. Routing log
 

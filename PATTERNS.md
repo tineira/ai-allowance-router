@@ -1,6 +1,6 @@
 # Patterns
 
-**Guidance, not instructions.** These are ways that worked for builders at some point. Use a pattern as a starting point, confirm it still holds, and drop it if it does not. Only [`SPECIFICATION.md`](SPECIFICATION.md) is binding: an out-of-date pattern can slow a build down, but it never changes what must hold.
+**Guidance, not instructions.** These are ways that worked for builders at some point. Use a pattern as a starting point, confirm it still holds, and drop it if it does not. Only [`SPECIFICATION.md`](SPECIFICATION.md) and the chosen blocks of [`OPTIONAL.md`](OPTIONAL.md) are binding: an out-of-date pattern can slow a build down, but it never changes what must hold.
 
 Unlike the spec, patterns name real providers and tools: that is the knowledge they carry. Several of the provider ways were first worked out by the [Omarchy](https://github.com/basecamp/omarchy) project.
 

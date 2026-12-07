@@ -31,7 +31,7 @@ It is an experiment: **does an open spec work?** Can people who never saw each o
 ## Taking part
 
 - **Build it:** give this repository to your coding agent and follow [`AGENTS.md`](AGENTS.md).
-- **Report it:** fill in [`REPORT-TEMPLATE.md`](REPORT-TEMPLATE.md) as `builds/<name>/README.md`, add screenshots, and open a pull request with only that folder. A build that stopped halfway is worth a report too. Reports hold no code, no credentials and no account details.
+- **Report it:** fill in [`REPORT-TEMPLATE.md`](REPORT-TEMPLATE.md) as `builds/<name>/README.md`, add any screenshots, and open a pull request with that folder and your row in `builds/README.md`. A build that stopped halfway is worth a report too. Reports hold no code, no credentials and no account details.
 - **Improve it:** open an issue or a pull request for a case the spec misses, a pattern that stopped working, or a new way to read a provider.
 
 ## How the spec changes

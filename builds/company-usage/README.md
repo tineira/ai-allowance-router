@@ -16,7 +16,7 @@
 - **Optional blocks ([D5](../../SPECIFICATION.md#d5-optional-blocks)):** all of O1 to O9. It also has two things 1.0 left out: settings shared across computers through a synced folder, and marking a provider whose allowance is about to reset so it gets work first.
 - **Agents with only short windows ([D4](../../SPECIFICATION.md#d4-agents-that-spend-only-short-windows)):** before every agent with a score.
 - **Who may spend beyond the plan ([D6](../../OPTIONAL.md#d6-who-may-spend-beyond-the-plan)):** only a person turns on paid overage; a person or an agent may release the reserve.
-- **Paid overage ([D7](../../OPTIONAL.md#d7-what-paid-overage-allows)):** in practice, a safety net only.
+- **Paid overage ([O7](../../OPTIONAL.md#o7-paid-overage)):** in practice, used only as a safety net: it never sends new work past 100%.
 - **Defaults you changed:** the short-window limit is set per provider, between 95% and 98%.
 
 ## Goals
@@ -38,7 +38,8 @@ Not filled in case by case: the spec was written from this build and checked aga
   - Usage entered by hand ([U1.9](../../SPECIFICATION.md#u19-usage-entered-by-hand)) is not built.
   - A limit report clears at the next good read below 100%, with no wait after the report ([U5.3](../../SPECIFICATION.md#u53-when-a-report-stops-holding)).
   - With no settings yet, it starts from default settings it ships with instead of refusing ([U2.7](../../SPECIFICATION.md#u27-no-settings-yet)).
-- **Not applicable:** the build-time cases (B1 to B7): the build grew over three weeks, and each decision was made when it came up. B6, comparing the first reading with what the provider shows, was done by eye.
+  - Paid overage never lists a provider as a paid last resort ([O7.2](../../OPTIONAL.md#o72-only-when-nobody-else-has-room)).
+- **Build-time cases:** B5, comparing the first reading with what the provider shows, was done by eye. B6, reads leave no trace, was checked for the reads that use a provider's own tool (no saved conversation). The rest did not apply: the build grew over three weeks, and each decision was made when it came up.
 - **Not built:** nothing of 1.0 beyond usage entered by hand.
 
 ## Where the agent had to guess
@@ -71,7 +72,7 @@ The settings window (O2) below shows this build's own providers, agents and role
 
 ![The settings window, Roles tab](settings-roles.png)
 
-**Roles:** which agents of each provider play each role, where a role escalates (O5), and a button that shows the order routing would pick now (O2.4).
+**Roles:** which agents of each provider play each role, where a role escalates (O5), and a button that shows the order routing would pick now (O2.3).
 
 ## What I learned
 
@@ -81,7 +82,7 @@ The settings window (O2) below shows this build's own providers, agents and role
 - **Many agents ask at once.** On Windows a file cannot be replaced while another process has it open, so settings writes and reads failed under load until they waited and retried ([C2](../../SPECIFICATION.md#c2-a-change-never-silently-overwrites-another)).
 - **A reading can spend tokens by accident.** One usage read run through Git Bash had its command rewritten into a path and reached the model as a real prompt. That led to [C4](../../SPECIFICATION.md#c4-reading-the-usage-leaves-the-users-things-alone) and a pattern.
 - **Writing the spec from the code found things the code had wrong or never said:**
-  - Paid overage barely changed routing, which became a decision for each builder ([D7](../../OPTIONAL.md#d7-what-paid-overage-allows)).
+  - Paid overage barely changed routing, which led to defining it as a paid last resort ([O7](../../OPTIONAL.md#o7-paid-overage)).
   - Releasing the reserve had no check on who did it, which became a separate answer in D6.
   - "Since when does a provider fail" cannot be known, only how old the last good reading is ([U1.7](../../SPECIFICATION.md#u17-when-a-read-fails)).
   - A test's name still said a failed model list is read again after a day, while the code waits an hour.

@@ -15,14 +15,16 @@ Everything here is one of five things:
 - **Goal:** what every build must achieve ([Goals](#goals)). How it gets there is the builder's.
 - **Constraint:** fixed for everyone. No answer of the user and no choice of the builder changes it.
 - **Mandatory decision:** the user decides, but the building agent must ask. The spec gives the question, the options, what each implies and a recommendation.
-- **Default:** a number the spec sets and the user may change, such as how long a reading stays live. All of them are in [Defaults](#defaults). The cases use the defaults unless they say otherwise.
+- **Default:** a number the spec sets and the user may change at build time, such as how long a reading stays live; a build need not offer it as a setting afterwards. All of them are in [Defaults](#defaults). The cases use the defaults unless they say otherwise.
 - **Free:** whatever the spec does not settle is the builder's choice: the language, how things are stored, how the router is asked, how an interface looks.
+
+The cases, and the rules written as prose beside them (the request and the answer, the rank, how blocks combine), are the reference behavior described below.
 
 The **core** is what every build does: everything in this file. The **optional blocks**, in [`OPTIONAL.md`](OPTIONAL.md), are chosen by the user ([D5](#d5-optional-blocks)).
 
 The **cases** (U, and O in the chosen blocks) are the **reference behavior**: what a build does unless its user's way of working calls for something else. A build may adapt any case to fit that way of working, as long as every goal and every constraint still holds. The report marks the case **adapted** and says what changed and why. The goals, the constraints and their cases (C), and the mandatory decisions are not adapted.
 
-A build **meets the spec** when every goal is met and every constraint holds, and every case of the core and of the chosen blocks passes, is adapted with a reason, or did not apply.
+A build **meets the spec** when every goal is shown met, every constraint case passes, every mandatory decision was asked, and every other case of the core and of the chosen blocks passes, is adapted with a reason, or did not apply because its situation never came up. Leaving out a case the user has no use for is an adaptation, and an adapted case passes its adapted test. A case that fails or stays unclear means the build does not meet the spec yet; its report still counts.
 
 ### How to read a case
 
@@ -49,14 +51,15 @@ Use-time tests run against made-up providers and a clock the test sets, so each 
 - **The router does not count work it has handed out.** Two requests at the same moment may get the same answer; the next reading corrects it.
 - **Builds do not need to talk to each other** or share any format.
 - **The size of a piece of work is not weighed.** The role carries it.
+- **Only allowances are routed.** Every agent spends at least one window, so a pay-per-use key or a local model with no allowance window is not routed to.
 
 ## Goals
 
 Every build meets these, however it is adapted. Each says how a builder shows it.
 
-- **G1. What it reports matches the provider.** For each provider, what the build reports agrees with what the provider itself shows. *Shown by:* [B6](#b6-the-reading-matches-the-provider), with the user, for every provider.
-- **G2. Work goes where there is room.** No work is sent to a subscription with no room while another that can do the work has room. *Shown by:* a test where one subscription is spent and another has room; and [U3](#u3-decide-who-gets-the-work), kept or adapted.
-- **G3. Nothing spends beyond what the user chose.** Reading usage spends nothing the user did not accept, and no work goes past a plan's allowance unless the user allowed it. *Shown by:* [C4](#c4-reading-the-usage-leaves-the-users-things-alone), [B5](#b5-a-way-to-read-that-spends-allowance), and D6 when a block that spends beyond the plan is chosen.
+- **G1. What it reports matches the provider.** For each provider, what the build reports agrees with what the provider itself shows. *Shown by:* [B5](#b5-the-reading-matches-the-provider), with the user, for every provider read by the build; a provider entered by hand is the user's own figure.
+- **G2. Work goes where there is room.** No work is sent to a subscription with no room while another that can do the work has room. *Shown by:* [U3.3](#u33-a-spent-window), kept or adapted.
+- **G3. Nothing spends beyond what the user chose.** Reading usage spends nothing the user did not accept, and the router never recommends work past a plan's allowance unless the user allowed it. *Shown by:* [B6](#b6-reading-the-real-provider-leaves-no-trace) on each real provider, [B4](#b4-a-way-to-read-that-spends-allowance) when a way that spends was accepted, [C4](#c4-reading-the-usage-leaves-the-users-things-alone), and [U3.3](#u33-a-spent-window).
 - **G4. Trouble is visible.** When a provider cannot be read, the build says why and how old its last good reading is. *Shown by:* [U1.7](#u17-when-a-read-fails), kept or adapted.
 - **G5. It fits the user's workflow.** The callers the user named in [D1](#d1-your-agent-workflow) can ask it who should do the work, get an answer they can use, and report a limit they hit. *Shown by:* [B1](#b1-the-build-fits-the-workflow-the-user-already-has), with the user.
 
@@ -65,13 +68,14 @@ Every build meets these, however it is adapted. Each says how a builder shows it
 - **Provider:** an AI subscription the user pays for. Two accounts with the same company are two providers.
 - **Window:** one allowance of a provider that runs out and resets on its own clock, such as "5 hours" or "weekly". A provider has one or more.
 - **Short window:** a window of a day or less. **Long window:** longer than a day.
-- **Spent:** the share of a window already used, from 0% to 100%.
+- **Spent:** the share of a window already used, from 0% to 100%, or past 100% where a plan bills usage beyond its allowance.
 - **Reset:** the moment a window starts over at 0%.
 - **Part of:** a window that spends the same allowance as another one on the same clock, such as a weekly limit for one model inside the provider's general weekly limit. Spending it spends the other one too.
 - **Read:** one attempt to learn a provider's windows, or its model list. A **good read** returns a usage report, or a model list.
 - **Reading:** what is known of a provider's windows, and when it was learned. It is **live** for the live period after a good read ([Defaults](#defaults)), then **old**, with its age. It is **unknown** when there is none.
 - **Tool:** the program an agent runs in, which the user's workflow starts.
-- **Agent:** a provider's model at an effort level, run in a given tool. It plays any number of roles and spends one or more windows.
+- **Agent:** a provider's model at an effort level, run in a given tool. It plays any number of roles and spends one or more windows. In this spec "agent" means such an entry; the agent that builds is the **building agent**, and whatever asks the router is a **caller**.
+- **Effort:** how hard a model works on a task, at the levels its provider offers. Some models have none.
 - **Role:** a kind of work, such as "coding, medium effort" or "security review". The user names the roles.
 - **Model list:** the models a provider offers, and the efforts of each when the provider says so.
 - **Settings:** what the user chose: providers, agents, roles, how each tool takes the model and the effort, the limits and defaults the user changed, and what the chosen blocks add.
@@ -105,7 +109,7 @@ These hold at build time and at use time, in the core and in every chosen block.
 
 ### C1. A credential is never shown
 
-A password, key, token or session that the software or the building agent reads, holds or is given never appears in anything the software or the building agent shows, prints, logs, answers or saves outside the place the user keeps it. When an answer would reveal one, the whole value it is in is withheld, or the whole answer when cutting part of it could change what it means, and the answer says so. A provider's answer that carries a credential, such as inside a model name, is not a good read.
+A password, key, token or session that the software or the building agent reads, holds or is given never appears in anything the software or the building agent shows, prints, logs, answers or saves outside the place the user keeps it. When an answer would reveal one, the whole value it is in is withheld, or the whole answer when cutting part of it could change what it means, and the answer says so. A credential is sent only to its own provider, and is never part of the settings. A provider's answer that carries a credential, such as inside a model name, is not a good read.
 
 #### C1.1 A credential planted in a provider's answer
 
@@ -141,7 +145,7 @@ When one provider cannot be read, or one of its credentials cannot be found, the
 
 ### C4. Reading the usage leaves the user's things alone
 
-A read never writes the user's logins or any file of the provider's tools, and never looks through the user's sessions, conversations or history. It may ask the provider's own tool to do what that tool does in its ordinary use, such as renewing its own login, when the user accepted that way in [D2](#d2-providers). It spends none of the provider's allowance, unless the user accepted a way that does ([B5](#b5-a-way-to-read-that-spends-allowance)).
+A read never writes the user's logins or any file of the provider's tools, and never looks through the user's sessions, conversations or history. It may ask the provider's own tool to do what that tool does in its ordinary use, such as renewing its own login, when the user accepted that way in [D2](#d2-providers). It spends none of the provider's allowance, unless the user accepted a way that does ([B4](#b4-a-way-to-read-that-spends-allowance)).
 
 #### C4.1 Ten reads change nothing
 
@@ -149,9 +153,19 @@ A read never writes the user's logins or any file of the provider's tools, and n
 - **when** A is read 10 times,
 - **then** the user's logins and the files of A's tools are as they were before, and A's allowance is unchanged by the reads.
 
+### C5. What a tool is handed sets only the model and the effort
+
+An answer carries only what sets the model and the effort, never anything that changes a tool's permissions or skips its approvals; the rest of the launch belongs to whoever launches it. Each value is handed over as data: never inside a line a shell reads, and never a value a tool would take as an option or as more than one value.
+
+#### C5.1 A value that is unsafe to pass on
+
+- **Given** agent X's model name starts with a dash, or holds a space or a line break,
+- **when** routing considers X,
+- **then** X is skipped, and the reason says the value is unsafe to pass to a tool; no answer ever carries it.
+
 ## Mandatory decisions
 
-The building agent asks D1 and D2, sets up each chosen provider and confirms its first reading ([B6](#b6-the-reading-matches-the-provider)), then asks D3 to D5, and then the decisions of the blocks the user chose ([`OPTIONAL.md`](OPTIONAL.md)). D3 needs the windows and models the first readings show. The answers belong to the user: they are kept with the user, outside this repository, by decision id and with the spec version, so a rebuild reuses them ([B7](#b7-a-rebuild-reuses-the-answers)).
+The building agent asks D1 and D2, sets up each chosen provider and confirms its first reading ([B5](#b5-the-reading-matches-the-provider)), then asks D3 to D5, and then the decisions of the blocks the user chose ([`OPTIONAL.md`](OPTIONAL.md)). D3 needs the windows and models the first readings show. The answers belong to the user: they are kept with the user, outside this repository, by decision id and with the spec version, so a rebuild reuses them and asks only what is new, or what no longer fits, such as a way to read that changed.
 
 ### D1. Your agent workflow
 
@@ -162,9 +176,10 @@ The building agent asks D1 and D2, sets up each chosen provider and confirms its
 
 #### B1. The build fits the workflow the user already has
 
-- **Given** an orchestrating agent starts every piece of work for roles named "light", "heavy" and "review", and passes each agent its model through a launch line it builds itself,
-- **when** the agent builds the router,
-- **then** "light", "heavy" and "review" become the roles of [D3](#d3-roles-and-agents), the orchestrating agent can ask the router for a role and get what to put in its launch line, and an agent that hits a limit can report it from where that workflow already reports trouble.
+- **Given** the workflow the user described in D1,
+- **when** the build is done,
+- **then** the building agent and the user run it end to end: a caller from that workflow asks the router for a role, gets an answer it uses to start the work, and an agent reports a limit from where that workflow reports trouble, and the router takes the report.
+- **For example,** an orchestrating agent with roles "light", "heavy" and "review" that builds its own launch line puts the router's model and effort into that line.
 
 ### D2. Providers
 
@@ -172,45 +187,48 @@ The building agent asks D1 and D2, sets up each chosen provider and confirms its
 - **Then, for each one included:** the agent researches how to read its usage and tells the user what kind of way it found before using it. The kinds, from most to least stable: an official, documented way; the provider's own tool reporting it; reading what the provider's tool keeps on the machine; an undocumented way, which may break without notice. A way that spends allowance, or that relies on the provider's tool renewing its own login, is presented as such and used only if the user accepts. For the way it means to use, the agent reads the provider's terms and says whether they allow it, forbid it, say nothing, or could not be found, quoting the line it relies on, with its source and date. The account is the user's, and so is the decision.
 - **Recommendation:** include every provider the user pays for; read each one in the most stable way available that spends nothing and that its terms allow.
 
-#### B2. Only the providers the user chose
-
-- **Given** the user pays for providers A, B and C and chose A and B,
-- **when** the software is built and used,
-- **then** it never asks C for anything, and C appears nowhere until the user adds it.
-
-#### B3. A way to read that needs what the user lacks
+#### B2. A way to read that needs what the user lacks
 
 - **Given** the only way the agent found to read provider A needs a key the user does not have,
 - **when** the agent finishes researching,
 - **then** it explains what is missing and what it is for, and asks whether the user prefers to get it, enter A's usage by hand ([U1.9](#u19-usage-entered-by-hand)), or leave A out, and goes on as the user chose.
 
-#### B4. The user picks how a provider is read
+#### B3. The user picks how a provider is read
 
 - **Given** the agent found two ways to read provider A: an official one that needs a key with read-only rights, and an undocumented one that works with the login already on the machine,
 - **when** it presents them,
 - **then** it names the kind of each, says the undocumented one may break without notice, quotes what A's terms say about each, recommends the official one, and uses the one the user picks.
 
-#### B5. A way to read that spends allowance
+#### B4. A way to read that spends allowance
 
 - **Given** a way to read provider A sends A a short prompt, which spends a little of A's allowance each time,
 - **when** the agent presents it, whether it is the only way or one of several,
 - **then** it says what one read costs, or the most it can cost, and how often the software would read A, and uses it only if the user accepts. When no bound on the cost can be found, it offers to enter A's usage by hand or to leave A out instead.
 - **And** once accepted, A is read no more often than the user agreed, and A's reading says that reading it has a cost.
 
-#### B6. The reading matches the provider
+#### B5. The reading matches the provider
 
 - **Given** provider A is set up,
 - **when** the agent shows the user the first good read,
-- **then** it asks the user to compare it with what A itself shows, and A counts as set up only once the user confirms it matches.
+- **then** it asks the user to compare it with what A itself shows, and A counts as set up only once the user confirms it matches. When the user has two subscriptions with one company, the user also confirms that the tool the router will name for A runs on A's subscription.
 - **Why:** this is the only check that does not depend on how the reading was obtained.
+
+#### B6. Reading the real provider leaves no trace
+
+- **Given** provider A is set up with a way that spends nothing,
+- **when** the building agent reads A three times on the user's real account,
+- **then** A's allowance, as A itself shows it, is unchanged by the reads; no conversation or session appears in A's tools; and the user's login files are unchanged, except a renewal the user accepted.
+- **Why:** a test against a made-up provider ([C4.1](#c41-ten-reads-change-nothing)) cannot see this. A usage read once reached a model as a real prompt and spent allowance, because a shell rewrote it.
 
 ### D3. Roles and agents
 
+- **The building agent proposes** the answers from the first readings and [`PATTERNS.md`](PATTERNS.md), and the user confirms or corrects them.
 - **Questions:** which roles do you use? For each, which agents play it: the provider, the model, the effort and the tool? Which windows does each agent spend, and which windows are part of others? How does each tool take the model and the effort? For a window whose length the provider does not give, how long is it, or may it be taken from the window's name?
 - **Recommendation:** start from the roles the workflow already has (D1); with none, from a few roles by effort (light, medium, heavy) and one for review. The user can change all of it later ([U2.6](#u26-settings-change-without-a-screen)).
 
 ### D4. Agents that spend only short windows
 
+- **Asked only when** an agent spends no long window.
 - **Question:** an agent that spends no long window has no pace to compare, so it has no score. Does it rank before every agent with a score, or after them? Among themselves, such agents keep the order of the settings.
 - **Recommendation:** first. A short window starts over within a day, so its allowance is the most likely to go unused.
 
@@ -218,14 +236,6 @@ The building agent asks D1 and D2, sets up each chosen provider and confirms its
 
 - **Question:** which optional blocks do you want? (See [`OPTIONAL.md`](OPTIONAL.md).)
 - **Recommendation:** the human view and the change history; the rest when the user has a reason for it.
-
-### After the decisions
-
-#### B7. A rebuild reuses the answers
-
-- **Given** the user answered every decision for a build of version 1.0, and version 1.1 adds one new decision,
-- **when** an agent builds the software again from 1.1,
-- **then** it reuses the earlier answers and asks only the new decision.
 
 ## Core
 
@@ -244,7 +254,7 @@ Usage can be asked for in three ways: **known** (no provider is asked), **usual*
 - **Given** A's reading is 20 minutes old and A has not asked to wait,
 - **when** a caller asks who should do work,
 - **then** A is read before routing answers. If that read fails, routing treats A as [U1.7](#u17-when-a-read-fails) says for that failure.
-- **And** the shortest gap counts from any read of A, good or failed: a provider whose last read failed less than a minute ago is not read again, and routing treats it as U1.7 says. A request that arrives while a read of A is under way waits for that read instead of starting another.
+- **And** the shortest gap counts from any read of A, good or failed: a provider whose last read failed less than a minute ago is not read again, and routing treats it as U1.7 says. A request that arrives while a read of A is under way waits for that read instead of starting another. Providers are read side by side, so a caller waits at most one read limit.
 
 #### U1.3 A recent reading is reused
 
@@ -282,9 +292,9 @@ Usage can be asked for in three ways: **known** (no provider is asked), **usual*
 | The read at 12:00 | A's reading | A's agents | The answer says |
 |---|---|---|---|
 | Failed, did not finish within 90 seconds, or returned something that is not a usage report | The 11:40 one, old | Routed on it | Why the read failed, and the reading's age |
-| A refused the login, or the login is out of date and the provider's tool could not renew it | The 11:40 one, old | Routed on it | That the login needs fixing, and what the user can do |
-| There is no login for A, or A says the account has no plan | Dropped: unknown | Skipped | Why |
-| A asked to wait | The 11:40 one, old | Routed on it | Until when A asked to wait |
+| A refused the login, or the login is out of date and the provider's tool could not renew it | The 11:40 one, old | Routed on it | That the login needs fixing, what the user can do, and the reading's age |
+| There is no login for A, or A says the account has no plan | Dropped: unknown | Skipped | Why, and the age of the reading dropped |
+| A asked to wait | The 11:40 one, old | Routed on it | Until when A asked to wait, and the reading's age |
 | A good read that lists no window at all | Live, with no windows | Skipped: no window to spend | That the plan reports no windows |
 | No good read ever | Unknown | Skipped | Why the reads fail |
 
@@ -343,8 +353,8 @@ A mistake is: an agent playing a role that does not exist; a role listed twice; 
 
 #### U2.6 Settings change without a screen
 
-- **Given** no optional block is chosen,
-- **when** the user or an agent changes something the core names (a window's length, how a tool takes the model and the effort, a short-window limit, replacing or forgetting a gone window),
+- **Given** any optional blocks, or none,
+- **when** the user or a caller changes a setting the core names (a provider, an agent, a role, a window's length, how a tool takes the model and the effort, a short-window limit, replacing or forgetting a gone window),
 - **then** the change is applied ([C2](#c2-a-change-never-silently-overwrites-another)), in a way the builder chooses, with no rebuild.
 
 #### U2.7 No settings yet
@@ -364,7 +374,7 @@ A request may name a role, things to leave out (a provider, a model, a tool), ho
 - **A long window's score** is what is left of its usable share over the share of the window still to run: `(usable − spent) / (usable × time left ÷ window length)`. Usable is 100% in the core ([O4](OPTIONAL.md#o4-reserve) changes it). A window whose reset is unknown has its whole length still to run. A score of 1 is exactly on pace; above 1, the allowance is ahead of its pace and likely to go unused.
 - **An agent's score** is the lowest score among the long windows it spends, the windows they are part of included. That window is the one that limits it. Short windows are never scored: they only skip an agent at their limit ([U3.2](#u32-a-short-window-nearly-full-takes-no-new-work)).
 - **Agents with room are listed from the highest score down.** An agent with no long window ranks as [D4](#d4-agents-that-spend-only-short-windows) says. Equal scores keep the order of the agents in the settings.
-- **At or after a window's reset** it starts a new cycle: 0% spent, with its next reset one window length after the one that passed ([U3.4](#u34-a-reset-that-has-passed)). So its time left is never 0.
+- **At or after a window's reset** it starts a new cycle: 0% spent, with its next reset the first one still ahead, counting whole window lengths from the one that passed ([U3.4](#u34-a-reset-that-has-passed)). So its time left is never 0.
 - **Changes from optional blocks:** a reserve changes usable ([O4](OPTIONAL.md#o4-reserve)), escalation fills a shortfall from another role ([O5](OPTIONAL.md#o5-role-escalation)), and paid overage may add agents after all others ([O7](OPTIONAL.md#o7-paid-overage)). [`OPTIONAL.md`](OPTIONAL.md) says how they combine.
 
 #### U3.1 The allowance most likely to go unused comes first
@@ -391,7 +401,7 @@ A request may name a role, things to leave out (a provider, a model, a tool), ho
 
 - **Given** A's last reading says its 5-hour window is 100% spent and resets at 15:00, and it is now 15:10 with no newer reading,
 - **when** routing considers A's agents,
-- **then** that window counts as 0% spent, in a new cycle that resets at 15:00 plus the window's length, until a reading says otherwise.
+- **then** that window counts as 0% spent, in a new cycle that resets at 20:00, the first 5-hour mark after 15:00 still ahead, until a reading says otherwise.
 
 #### U3.5 What routing cannot judge is skipped
 
@@ -463,33 +473,17 @@ A request may name a role, things to leave out (a provider, a model, a tool), ho
 
 - **Given** provider A's agent X, model "m-large" at effort "high", run in tool T, comes first,
 - **when** the answer is given,
-- **then** it names the provider, the model, the effort and the tool, and, where the user's workflow ([D1](#d1-your-agent-workflow)) needs it, what to give tool T so it runs that model at that effort, in the form that workflow takes. When that form is a command, each value is passed as one argument of its own, never inside a line a shell reads.
+- **then** it names the provider, the model, the effort and the tool, and, where the user's workflow ([D1](#d1-your-agent-workflow)) needs it, what to give tool T so it runs that model at that effort, in the form that workflow takes ([C5](#c5-what-a-tool-is-handed-sets-only-the-model-and-the-effort)).
 
-#### U4.2 How a tool takes them is a setting
-
-- **Given** tool T changes how it takes the effort,
-- **when** the user, or an agent, updates how T takes the model and the effort,
-- **then** the next answers use the new form, with no rebuild.
-
-#### U4.3 Not known how to tell the tool
+#### U4.2 Not known how to tell the tool
 
 - **Given** nobody set how tool T takes the model and the effort,
 - **when** X is the answer,
 - **then** the answer names the model and the effort and says it does not know how to give them to T, instead of guessing.
 
-#### U4.4 Only the model and the effort
-
-- **Given** an agent gets an answer for tool T,
-- **when** it reads what to give T,
-- **then** it finds only what sets the model and the effort. The answer never carries anything that changes T's permissions or skips T's own approvals: the rest of the launch belongs to whoever launches it.
-
-#### U4.5 A value that is unsafe to pass on
-
-- **Given** agent X's model name or effort could be read by a tool as an option or as more than one value, such as one that starts with a dash or holds a space or a line break,
-- **when** routing considers X,
-- **then** X is skipped, and the reason says the value is unsafe to pass to a tool.
-
 ### U5. An agent hit the limit
+
+A limit report names the provider, and may name the agent, the window and its reset. A report naming a provider, agent or window the settings do not have is refused, naming the known ones.
 
 #### U5.1 One window
 

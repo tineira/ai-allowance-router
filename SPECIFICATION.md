@@ -59,7 +59,7 @@ The building agent asks each of these at build time. The answers belong to the u
 ### D1. Providers
 
 - **Question:** which AI providers do you pay for, and which ones should be routed to?
-- **Then, for each provider included:** the agent researches how to read its usage, tells the user what kind of way it found before using it, and the user picks when there is more than one ([B3](#b3-the-user-picks-how-a-provider-is-read)). The kinds, from most to least stable: an official, documented way; the provider's own tool reporting it; reading what the provider's tool keeps on the machine; an undocumented way, which may break without notice and may go against the provider's terms.
+- **Then, for each provider included:** the agent researches how to read its usage, tells the user what kind of way it found before using it, and the user picks when there is more than one ([B3](#b3-the-user-picks-how-a-provider-is-read)). The kinds, from most to least stable: an official, documented way; the provider's own tool reporting it; reading what the provider's tool keeps on the machine; an undocumented way, which may break without notice and may go against the provider's terms. For the way it means to use, the agent reads the provider's terms and tells the user whether they allow it, forbid it or say nothing about it, quoting the line it relies on. The account is the user's, and so is the decision.
 - **If the only way to read a provider spends its allowance,** for example by sending it a prompt, the agent says so before using it: what each reading costs and how often it would read. The user chooses whether to accept that cost, enter the usage by hand, or leave the provider out ([B7](#b7-a-way-to-read-that-spends-allowance)).
 - **Recommendation:** include every provider the user pays for; read each one in the most stable way available that spends nothing.
 
@@ -108,7 +108,7 @@ The building agent asks each of these at build time. The answers belong to the u
 
 - **Given** the agent found two ways to read provider A: an official one that needs a key with read-only rights, and an undocumented one that works with the login already on the machine,
 - **when** it presents them,
-- **then** it names the kind of each, says that the undocumented one may break without notice and may go against A's terms, recommends the official one, and uses the one the user picks.
+- **then** it names the kind of each, says that the undocumented one may break without notice, quotes what A's terms say about using A that way (or says they say nothing), recommends the official one, and uses the one the user picks.
 
 #### B4. The reading matches the provider
 
